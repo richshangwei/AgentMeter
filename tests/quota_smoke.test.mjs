@@ -62,3 +62,16 @@ test('Antigravity fails closed on changed/localized output and invalid values',(
     assert.deepEqual(antigravityWindows(text),[]);
   }
 });
+test('Antigravity preserves both model groups and omits the epoch reset placeholder', () => {
+  const output = [
+    'Gemini Models\tWeekly Limit Remaining\t88%\t2026-12-08T06:28:56Z',
+    'Gemini Models\tFive Hour Limit Remaining\t90%\t2026-12-02T11:44:18Z',
+    'Claude and GPT models\tWeekly Limit Remaining\t100%\t1970-01-01T00:00:00Z',
+    'Claude and GPT models\tFive Hour Limit Remaining\t100%\t1970-01-01T00:00:00Z',
+  ].join('\r\n');
+  const windows = antigravityWindows(output);
+  assert.deepEqual(windows.map(q => q.remaining_percent), [88, 90, 100, 100]);
+  assert.deepEqual(windows.map(q => q.resets_at), [
+    '2026-12-08T06:28:56Z', '2026-12-02T11:44:18Z', null, null,
+  ]);
+});

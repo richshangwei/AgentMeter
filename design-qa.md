@@ -71,13 +71,13 @@ Latest correction: period labels now occupy the second grid column, with progres
 - [x] Integrate brand, provider, and empty-state assets.
 - [x] Match the supplied glass dashboard visual system across every existing desktop and tablet surface.
 - [x] Preserve product behavior, unknown-state semantics, pairing/security boundaries, and adaptive pagination.
-- [x] Keep monitor membership and ordering in settings, with honest catalog-only Cursor/Kiro states.
+- [x] Keep monitor membership and ordering in settings, with the available collectors listed.
 - [x] Keep primary quota rings fully visible at ultra-wide and high-DPI-equivalent desktop sizes.
 - [x] Keep primary percentages, including 100%, inside the gauge's clear center with breathing room.
 - [x] Verify source-to-implementation visual fidelity and browser interactions.
 
 **Follow-up Polish**
 
-- P3 only: when Cursor or Kiro collectors are implemented, promote their existing catalog rows to selectable monitors without auto-selecting them for current users.
+- P3 only: when Cursor or Kiro collectors are implemented, add them as selectable monitors without auto-selecting them for current users.
 
 final result: passed

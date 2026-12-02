@@ -72,7 +72,7 @@ async function dialogInside(page,dialogSelector,requiredSelectors){return page.e
     if(width===2491||width===1452)await page.evaluate(({ids,snapshot})=>{desktopSelection=ids.slice(0,4);desktopPage=0;desktopOptionPage=0;desktopOptionsSignature='';render(snapshot);},{ids:names,snapshot:desktopSnapshot});
     await page.locator('#app-settings').click();
     if(!await dialogInside(page,'#app-settings-dialog',['.dialog-title','.monitor-option','#check-update','#desktop-options-pager:not([hidden])']))throw Error(`desktop settings clipped at ${width}x${height}`);
-    if(width===1452){const options=await page.locator('#desktop-monitor-options').textContent();if(!options.includes('Cursor')||!options.includes('Kiro')||!options.includes('尚未支援監控'))throw Error(`desktop catalog missing at ${width}x${height}`);}
+    if(width===1452){const options=await page.locator('#desktop-monitor-options').textContent();if(options.includes('Cursor')||options.includes('Kiro'))throw Error(`desktop contains paused providers at ${width}x${height}`);}
     if(width===1452){await page.screenshot({path:path.join(root,'.scratch/desktop-settings.png')});}
     await page.locator('#app-settings-close').click();
     await page.evaluate(()=>showDesktopGuide('copilot'));
@@ -103,7 +103,7 @@ async function dialogInside(page,dialogSelector,requiredSelectors){return page.e
     if(width===1024&&height===768)await page.evaluate(snapshot=>{selectedMonitors=snapshot.providers.slice(0,4).map(item=>item.provider);monitorPage=0;settingsOptionPage=0;renderCards();renderSettings();},tabletSnapshot);
     await page.locator('#settings').click();
     if(!await dialogInside(page,'#settings-dialog',['.dialog-head','.monitor-option','#settings-options-pager:not([hidden])']))throw Error(`tablet settings clipped at ${width}x${height}`);
-    if(width===1024&&height===768){const options=await page.locator('#monitor-options').textContent();if(!options.includes('Cursor')||!options.includes('Kiro')||!options.includes('尚未支援監控'))throw Error(`tablet catalog missing at ${width}x${height}`);}
+    if(width===1024&&height===768){const options=await page.locator('#monitor-options').textContent();if(options.includes('Cursor')||options.includes('Kiro'))throw Error(`tablet contains paused providers at ${width}x${height}`);}
     if(width===1024&&height===768)await page.screenshot({path:path.join(root,'.scratch/tablet-settings.png')});
     await page.locator('[data-close="settings-dialog"]').click();
     if(width===1024&&height===768){await page.evaluate(snapshot=>{selectedMonitors=snapshot.providers.slice(0,4).map(item=>item.provider);monitorPage=0;renderCards();},tabletSnapshot);await page.screenshot({path:path.join(root,'.scratch/tablet-adaptive.png')});}

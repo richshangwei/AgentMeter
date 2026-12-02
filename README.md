@@ -11,7 +11,7 @@ Open AgentMeter after signing in to the official tools. It discovers them automa
 - Codex: official App Server rate limits.
 - Copilot: official CLI `account.getQuota`, with the active GitHub CLI account as a fallback. Premium interactions are not AI credits; reset time is not assumed trustworthy.
 - Claude: automatic official `/usage` terminal reading. First use may require clicking **啟用 Claude 讀取**, which trusts only AgentMeter's dedicated workspace. No model tools are enabled. Terminal parsing remains experimental.
-- Antigravity: bundled official CLI `/usage`. Text-format compatibility remains experimental.
+- Antigravity: bundled official CLI 1.5.22 queries `/usage` for the Gemini and Claude/GPT quota windows reported by the account. An epoch reset means the reset time is unknown. Text-format compatibility remains experimental.
 
 The desktop and tablet share observations and refresh handling. Failed refreshes preserve the previous quota with an explicit stale marker; missing values are never replaced with a fabricated zero or full allowance. The tablet can select any currently advertised Provider cards, always keeps one empty add slot, and has a fullscreen control. Legacy experiment commands below remain for historical regression coverage, not the default UI.
 

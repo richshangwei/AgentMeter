@@ -4,7 +4,7 @@ $target = Join-Path $repo 'desktop-p0/resources/quota-helper'
 $node = (Get-Command node.exe -ErrorAction Stop).Source
 $agy = Join-Path $repo '.scratch/quota-smoke-runtime/agy.exe'
 if (-not (Test-Path -LiteralPath $agy -PathType Leaf)) { throw 'Run node scripts/prepare-quota-smoke.mjs first.' }
-$expected = 'DF10BECFBC71EF23786C2CE9A70C5DBD8008D707019D878A69C4F0E5B58D95AA9B1AC6AD0EF5763205D7EAF1A85050D5429E601B662A9FC2D9022CDFC35E98B9'
+$expected = '635c1024383e3779f3590a0e4462bc9ff1585c2eec4d6090f60ae5652f3a3b72d176449fbb064ec303e8c5df8785f8c7296fa85744ec929af334075b55f9b824'
 if ((Get-FileHash -LiteralPath $agy -Algorithm SHA512).Hash -ne $expected) { throw 'Antigravity checksum mismatch.' }
 $support = Join-Path $PSScriptRoot 'quota-smoke-support'
 $npm = (Get-Command npm.cmd -ErrorAction Stop).Source

@@ -97,11 +97,10 @@ test('backend sync settings populate controls, save an allowed interval and use 
 test('future providers cannot collide with reserved DOM ids and disappearing providers leave the selector',()=>{
   const {context,element}=harness();
   const value=provider=>({provider,collection_state:'ready',freshness:'fresh',quota_windows:[{remaining_percent:50}]});
-  assert.doesNotThrow(()=>context.render({provider_states:[value('codex'),value('cursor'),value('future-1'),value('desktop-add'),value('constructor')]}));
-  assert.deepEqual(Array.from(vm.runInContext('desktopAvailable',context)),['codex','claude','copilot','antigravity','cursor','future-1']);
+  assert.doesNotThrow(()=>context.render({provider_states:[value('codex'),value('future-1'),value('desktop-add'),value('constructor')]}));
+  assert.deepEqual(Array.from(vm.runInContext('desktopAvailable',context)),['codex','claude','copilot','antigravity','future-1']);
   assert.deepEqual(Array.from(vm.runInContext('desktopSelection',context)),['codex','claude','copilot','antigravity']);
-  assert.match(text(element('desktop-monitor-options')),/Cursor/);
-  assert.match(text(element('desktop-monitor-options')),/Kiro/);
+  assert.doesNotMatch(text(element('desktop-monitor-options')),/Cursor|Kiro/);
   context.render({provider_states:[value('codex')]});
   assert.deepEqual(Array.from(vm.runInContext('desktopAvailable',context)),['codex','claude','copilot','antigravity']);
 });

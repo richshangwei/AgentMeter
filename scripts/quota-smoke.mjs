@@ -102,12 +102,13 @@ export function antigravityWindows(text) {
   if (!rows.length || rows.some(r => r.length !== 4)) return [];
   const result = [];
   for (const [bucket,window,percent,reset] of rows) {
+    const resetTime = Date.parse(reset);
     if (!['Gemini Models','Claude and GPT models'].includes(bucket) ||
         !['Weekly Limit Remaining','Five Hour Limit Remaining'].includes(window) ||
-        !/^\d+(\.\d+)?%$/.test(percent) || !Number.isFinite(Date.parse(reset))) return [];
+        !/^\d+(\.\d+)?%$/.test(percent) || !Number.isFinite(resetTime)) return [];
     const remaining = Number(percent.slice(0,-1));
     if (remaining < 0 || remaining > 100) return [];
-    result.push({bucket,window,remaining_percent:remaining,resets_at:reset});
+    result.push({bucket,window,remaining_percent:remaining,resets_at:resetTime === 0 ? null : reset});
   }
   return result;
 }
@@ -268,7 +269,8 @@ export async function collectProviders(options = {}) {
   results.push({...claudeResult,collected_at:Date.now()});
   }
   if (provider === 'all' || provider === 'antigravity') {
-  const agy = findExe('agy.exe',[join(runtimeDirectory,'agy.exe'),join(local,'agy/bin/agy.exe')]);
+  const agy = findExe('agy.exe',[join(runtimeDirectory,'agy.exe'),
+    join(process.env.USERPROFILE || '', '.gemini/bin/agy.exe'),join(local,'agy/bin/agy.exe')]);
   let antigravity = {provider:'antigravity',status:'BLOCKED',reason:'official_cli_not_found_desktop_is_not_cli',quota:[]};
   if (agy) {
     try {

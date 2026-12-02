@@ -151,8 +151,7 @@ const desktopGuides = {
 function showDesktopGuide(provider){const guide=desktopGuides[provider]||{name:desktopProviderName(provider),url:'',steps:['安裝此監控來源的官方工具。','完成官方工具登入或授權。','回到 AgentMeter 按「更新」重試。']};get('desktop-guide-title').textContent=`${guide.name} 安裝與連線`;get('desktop-guide-steps').replaceChildren(...guide.steps.map(text=>{const item=document.createElement('li');item.textContent=text;return item;}));const link=get('desktop-guide-link');link.hidden=!guide.url;if(guide.url)link.href=guide.url;else link.removeAttribute('href');get('desktop-guide-dialog').showModal();}
 function updateDesktopGuideButton(provider,visible){const card=get(provider+'-card');if(!card?.querySelector)return;let button=card.querySelector('.desktop-guide-button');if(!button){const update=card.querySelector('button[data-provider]');if(!update)return;let row=update.parentElement?.classList?.contains('button-row')?update.parentElement:null;if(!row){row=document.createElement('div');row.className='button-row';update.replaceWith(row);row.append(update);}button=document.createElement('button');button.className='ghost desktop-guide-button';button.textContent='安裝步驟';button.onclick=()=>showDesktopGuide(provider);row.append(button);}button.hidden=!visible;}
 const desktopCatalog = {
-  codex:{name:'Codex'},claude:{name:'Claude Code'},copilot:{name:'GitHub Copilot'},antigravity:{name:'Antigravity'},
-  cursor:{name:'Cursor',catalogOnly:true},kiro:{name:'Kiro',catalogOnly:true}
+  codex:{name:'Codex'},claude:{name:'Claude Code'},copilot:{name:'GitHub Copilot'},antigravity:{name:'Antigravity'}
 };
 const desktopNames=Object.fromEntries(Object.entries(desktopCatalog).map(([id,item])=>[id,item.name]));
 const coreDesktopProviders=['codex','claude','copilot','antigravity'];

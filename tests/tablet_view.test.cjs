@@ -11,8 +11,7 @@ test('tablet dashboard has no add tile and routes monitor management through set
   const client=fs.readFileSync(path.join(__dirname,'../tablet-ui/client.js'),'utf8');
   assert.doesNotMatch(client,/className='card add-card'|空白新增格/);
   assert.match(client,/get\('settings'\)\.onclick/);
-  assert.match(client,/Cursor/);
-  assert.match(client,/Kiro/);
+  assert.doesNotMatch(client,/name:'(?:Cursor|Kiro)'/);
 });
 
 test('monitor selection is unique, future-provider friendly, and settings-owned', () => {

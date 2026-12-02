@@ -1037,3 +1037,14 @@ Compact UI and diagnostic cleanup completed. Full local verifier and Edge layout
 - [x] `inspect-nsis.ps1 -ExpectedVersion 0.3.0` 通過；解開安裝檔以內嵌執行檔（SHA-256 與檢查結果一致）與內附 quota-helper 實機啟動：4/4 服務、無當機事件。
 - Results：`desktop-p0/target/x86_64-pc-windows-msvc/release/bundle/nsis/AgentMeter P0_0.3.0_x64-setup.exe`，73,747,599 bytes，SHA-256 `FAEC18315E6027D18005D698C66249AAD7DEF8C74AF4851E6661A3F5287B73FF`；無更新簽章與 Authenticode 簽章，未發布、未執行安裝程式。
 - 限制：本機無 `.agentmeter-signing`，建置未嵌入更新公鑰與端點，程式內更新功能停用。勿在此機執行 `local-signing-build.ps1`（會產生新金鑰，既有安裝無法驗證）。
+
+## 2026-12-02 Antigravity 配額查詢
+- [x] 比對目前官方介面、本機 CLI 與桌面收集路徑。
+- [x] 依實際格式修正收集流程，驗證各模型群組與重設時間。
+- [x] 執行回歸測試及本機查詢，記錄結果。
+- Results：同帳號內附 1.1.28 僅兩列，1.5.22 桌面收集入口回傳四列（Gemini 每週 89%、五小時 91%）。Claude/GPT 的 epoch 正規化為 null。配額解析測試 8/8 通過。
+
+## 2026-12-02 其他服務額度查核
+- [x] 確認 Cursor 與 Kiro 不參與查詢與顯示。
+- [x] 使用桌面收集入口實測其餘服務，驗證查詢與解析。
+- Results：桌面程式實機查詢 4/4 PASS。Codex、Claude Code、GitHub Copilot 各 2 筆，Antigravity 4 筆。桌面、HUD、平板及配額解析測試合計 34/34 通過。
