@@ -221,3 +221,9 @@
 - Signal: "在圓形圈圈內跑" was built as an extra scene below the quota tiles; the user meant the central circular percentage itself should become the playground.
 - Prevention: when a request names an existing visual element (circle, card, bar), transform that element first; add a new region only when explicitly asked.
 - Tripwire: before adding a UI region, map each noun in the request to an existing element in a current screenshot.
+
+## 2026-12-08 確認單一執行個體實際載入的版本
+
+- 失誤：只確認主視窗有回應，忽略再次啟動會喚回已安裝的舊版。
+- 偵測：`Get-Process -Name agentmeter-desktop-p0` 的 `Path` 與預期的修正版路徑不同。
+- 預防：切換版本後核對程序路徑；涉及收集器更新時，比對同目錄 `quota-helper/agy.exe` 的 SHA-512，並從該目錄執行桌面收集入口確認資料。

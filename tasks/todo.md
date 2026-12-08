@@ -1048,3 +1048,11 @@ Compact UI and diagnostic cleanup completed. Full local verifier and Edge layout
 - [x] 確認 Cursor 與 Kiro 不參與查詢與顯示。
 - [x] 使用桌面收集入口實測其餘服務，驗證查詢與解析。
 - Results：桌面程式實機查詢 4/4 PASS。Codex、Claude Code、GitHub Copilot 各 2 筆，Antigravity 4 筆。桌面、HUD、平板及配額解析測試合計 34/34 通過。
+
+## 2026-12-08 桌面版 0.3.1 重建
+
+- [x] 核對已安裝版及 12 月 2 日修正版共用 0.3.0 版號；將修正版標為 0.3.1。
+- [x] 重新編譯 Windows x64 NSIS 安裝檔。
+- [x] 核對內嵌主程式版本、Antigravity CLI 雜湊，以及雙模型群組回歸測試。
+- 結果：安裝檔內的主程式產品版本及檔案版本皆為 0.3.1，agy.exe 的 SHA-512 符合 1.5.22，quota-smoke.mjs 與專案來源一致。Node 測試 109/109、Rust 桌面打包設定測試 12/12 通過。
+- 本機安裝檔：`AgentMeter P0_0.3.1_x64-setup.exe`，103,755,137 bytes，SHA-256 `27E5AD12E00CC7348A35B1B205C1C1A22823F4AB626D70D5FBB48470639422D7`，未簽章。
