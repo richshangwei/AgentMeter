@@ -1056,3 +1056,11 @@ Compact UI and diagnostic cleanup completed. Full local verifier and Edge layout
 - [x] 核對內嵌主程式版本、Antigravity CLI 雜湊，以及雙模型群組回歸測試。
 - 結果：安裝檔內的主程式產品版本及檔案版本皆為 0.3.1，agy.exe 的 SHA-512 符合 1.5.22，quota-smoke.mjs 與專案來源一致。Node 測試 109/109、Rust 桌面打包設定測試 12/12 通過。
 - 本機安裝檔：`AgentMeter P0_0.3.1_x64-setup.exe`，103,755,137 bytes，SHA-256 `27E5AD12E00CC7348A35B1B205C1C1A22823F4AB626D70D5FBB48470639422D7`，未簽章。
+
+## 2026-12-08 桌面版 0.3.2 重建
+
+- [x] 確認四服務收集器及 Antigravity CLI 版本雜湊。
+- [x] 重建安裝檔並檢查內嵌版本。
+- [x] 提交並推送。
+- 結果：NSIS 內嵌主程式產品及檔案版本 0.3.2。四服務收集器原封包入，配額解析、用量預估、HUD 測試 39 項通過。
+- 本機安裝檔：`AgentMeter P0_0.3.2_x64-setup.exe`，103,748,483 bytes，SHA-256 `D7D29EE86461776FD09C128D26447C210EB7AFA9C27FA9628262800CEA6386DE`，未簽章。
