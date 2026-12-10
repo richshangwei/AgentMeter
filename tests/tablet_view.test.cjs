@@ -61,7 +61,7 @@ test('tablet uses the same duration-based Codex quota labels as desktop', () => 
 });
 
 test('provider setup guides are stable, numbered, and only use official https links', () => {
-  for (const provider of ['codex','claude','copilot','antigravity']) {
+  for (const provider of ['codex','claude','copilot','antigravity','grok']) {
     const guide = context.setupGuide(provider,'cli_not_found');
     assert.equal(guide.provider,provider);
     assert.ok(guide.steps.length >= 3);

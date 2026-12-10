@@ -3,26 +3,26 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
-function harness() {
-  const elements = new Map(),calls=[];
+function harness(saved={}) {
+  const elements = new Map(),calls=[],storage=new Map(Object.entries(saved));
   function element(id='') {
     if (!elements.has(id)) elements.set(id,{textContent:'',className:'',children:[],hidden:false,disabled:false,value:'',dataset:{},style:{},handlers:{},
       querySelectorAll(selector){return selector === '.window' ? this.children.filter(n=>n.className==='window') : [];},
       setAttribute(name,value){this[name]=value;},addEventListener(type,fn){this.handlers[type]=fn;},append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;this.textContent='';}});
     return elements.get(id);
   }
-  const providers=['codex','claude','copilot','antigravity'];
+  const providers=['codex','claude','copilot','antigravity','grok'];
   const buttons=providers.map(p=>{const e=element(p+'-button');e.dataset.provider=p;return e;});
   let serial=0;
   const context={document:{getElementById:element,createElement:()=>element('new'+serial++),
     querySelectorAll:selector=>selector==='[data-provider]'?buttons:[...buttons,element('refresh'),element('claude-enable')]},
     setTimeout(){},clearTimeout(){},setInterval(){},Date,Number,String,screen:{availWidth:1080,availHeight:900,availLeft:0,availTop:0},
-    window:{innerWidth:1080,innerHeight:900,confirm:()=>true,localStorage:{getItem:()=>null,setItem(){}},__TAURI__:{core:{invoke:async(command,args)=>{calls.push({command,args});return command==='snapshot'||command==='refresh_quota'?{provider_states:[],refreshing:false}:{running:false};}}}}};
+    window:{innerWidth:1080,innerHeight:900,confirm:()=>true,localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},__TAURI__:{core:{invoke:async(command,args)=>{calls.push({command,args});return command==='snapshot'||command==='refresh_quota'?{provider_states:[],refreshing:false}:{running:false};}}}}};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../ui/layout.js'),'utf8'),context);
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../ui/hud-model.js'),'utf8'),context);
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../ui/history.js'),'utf8'),context);
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../ui/dashboard.js'),'utf8'),context);
-  return {context,element,calls};
+  return {context,element,calls,storage};
 }
 const text = e => e.textContent+e.children.map(text).join(' ');
 test('settings expose only backend-approved quota refresh intervals',()=>{
@@ -98,11 +98,11 @@ test('future providers cannot collide with reserved DOM ids and disappearing pro
   const {context,element}=harness();
   const value=provider=>({provider,collection_state:'ready',freshness:'fresh',quota_windows:[{remaining_percent:50}]});
   assert.doesNotThrow(()=>context.render({provider_states:[value('codex'),value('future-1'),value('desktop-add'),value('constructor')]}));
-  assert.deepEqual(Array.from(vm.runInContext('desktopAvailable',context)),['codex','claude','copilot','antigravity','future-1']);
-  assert.deepEqual(Array.from(vm.runInContext('desktopSelection',context)),['codex','claude','copilot','antigravity']);
+  assert.deepEqual(Array.from(vm.runInContext('desktopAvailable',context)),['codex','claude','copilot','antigravity','grok','future-1']);
+  assert.deepEqual(Array.from(vm.runInContext('desktopSelection',context)),['codex','claude','copilot','antigravity','grok']);
   assert.doesNotMatch(text(element('desktop-monitor-options')),/Cursor|Kiro/);
   context.render({provider_states:[value('codex')]});
-  assert.deepEqual(Array.from(vm.runInContext('desktopAvailable',context)),['codex','claude','copilot','antigravity']);
+  assert.deepEqual(Array.from(vm.runInContext('desktopAvailable',context)),['codex','claude','copilot','antigravity','grok']);
 });
 
 test('unchanged polling preserves desktop settings option nodes and focus targets',()=>{
@@ -185,4 +185,31 @@ test('HUD monitor errors are actionable and failed moves reload the current sele
   assert.equal(element('hud-monitor').value,'primary');
   assert.equal(element('hud-monitor').disabled,false);
   assert.match(element('hud-position-status').textContent,/移動失敗/);
+});
+
+test('Grok quota renders and is added once to existing desktop preferences',()=>{
+  const key='agentmeter.desktop-monitor-selection.v1';
+  const {context,element,storage}=harness({[key]:JSON.stringify(['codex','claude'])});
+  assert.deepEqual(JSON.parse(storage.get(key)),['codex','claude','grok']);
+  context.render({provider_states:[{provider:'grok',collection_state:'ready',quota_windows:[{label:'Grok',remaining_percent:43}]}]});
+  assert.match(text(element('grok-quota')),/43% 剩餘/);
+  assert.equal(storage.get('agentmeter.grok-selection-migrated.v1'),'true');
+  const next=harness({[key]:JSON.stringify(['codex']), 'agentmeter.grok-selection-migrated.v1':'true'});
+  assert.deepEqual(Array.from(vm.runInContext('desktopSelection',next.context)),['codex']);
+});
+
+test('Antigravity displays Gemini and Claude quota windows together',()=>{
+  const {context,element}=harness();
+  const windows=[
+    {label:'Gemini Models Weekly Limit Remaining',remaining_percent:88},
+    {label:'Gemini Models Five Hour Limit Remaining',remaining_percent:90},
+    {label:'Claude and GPT models Weekly Limit Remaining',remaining_percent:65},
+    {label:'Claude and GPT models Five Hour Limit Remaining',remaining_percent:74}
+  ];
+  context.render({provider_states:[{provider:'antigravity',collection_state:'ready',quota_windows:windows}]});
+  const rows=element('antigravity-quota').children;
+  assert.equal(rows.length,4);
+  assert.match(text(rows[0]),/Gemini · 每週.*88%/);
+  assert.match(text(rows[1]),/Gemini · 5 小時.*90%/);
+  assert.match(text(rows[2]),/Claude \/ GPT · 每週.*65%/);
 });

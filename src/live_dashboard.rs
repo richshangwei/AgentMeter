@@ -2,7 +2,7 @@
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
 
-pub const PROVIDERS: [&str; 4] = ["codex", "claude", "copilot", "antigravity"];
+pub const PROVIDERS: [&str; 5] = ["codex", "claude", "copilot", "antigravity", "grok"];
 
 #[derive(Clone)]
 pub struct LiveDashboard(Arc<Mutex<(u64, Vec<Value>)>>);
@@ -98,7 +98,7 @@ mod tests {
     fn empty_sources_never_have_mock_quota_and_updates_are_complete_and_deduplicated() {
         let store = LiveDashboard::default();
         let initial = store.snapshot();
-        assert_eq!(initial.1.len(), 4);
+        assert_eq!(initial.1.len(), PROVIDERS.len());
         assert!(initial.1.iter().all(|p| p["quota_windows"] == json!([])));
         let value = json!({"quota_windows":[{"remaining_percent":42,"unit":"percent","secret":"PRIVATE"}],"token":"PRIVATE","path":"PRIVATE"});
         store.publish("codex", &value).unwrap();

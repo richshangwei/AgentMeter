@@ -1,17 +1,18 @@
 # AgentMeter
 
-AgentMeter is a Windows desktop and paired-tablet quota monitor. The default desktop workflow now uses the four live collection paths verified against this machine's accounts, rather than asking users for report paths or Billing configuration. Clean-VM installation, public release readiness and physical-tablet validation remain separate gates.
+AgentMeter is a Windows desktop and paired-tablet quota monitor. The default desktop workflow uses live collection paths rather than asking users for report paths or Billing configuration. Clean-VM installation, public release readiness and physical-tablet validation remain separate gates.
 
 ## Current desktop workflow
 
 See [the implemented automatic-quota desktop and release evidence](docs/evidence/automatic-quota-desktop-2026-09-10.md) for the current build and verified scope.
 
-Open AgentMeter after signing in to the official tools. It discovers them automatically and refreshes all four quota cards; background updates continue from the system tray. No quota source paths, account slugs or Billing endpoints are required.
+Open AgentMeter after signing in to the official tools. It discovers them automatically and refreshes quota cards; background updates continue from the system tray. No quota source paths, account slugs or Billing endpoints are required.
 
 - Codex: official App Server rate limits.
 - Copilot: official CLI `account.getQuota`, with the active GitHub CLI account as a fallback. Premium interactions are not AI credits; reset time is not assumed trustworthy.
 - Claude: automatic official `/usage` terminal reading. First use may require clicking **啟用 Claude 讀取**, which trusts only AgentMeter's dedicated workspace. No model tools are enabled. Terminal parsing remains experimental.
 - Antigravity: bundled official CLI 1.5.22 queries `/usage` for the Gemini and Claude/GPT quota windows reported by the account. An epoch reset means the reset time is unknown. Text-format compatibility remains experimental.
+- Grok: an installed, signed-in Grok CLI with `usage --json` reports the plan's usage percentage and reset time. The CLI may start its background service; older CLI versions without this command are not supported.
 
 The desktop and tablet share observations and refresh handling. Failed refreshes preserve the previous quota with an explicit stale marker; missing values are never replaced with a fabricated zero or full allowance. The tablet can select any currently advertised Provider cards, always keeps one empty add slot, and has a fullscreen control. Legacy experiment commands below remain for historical regression coverage, not the default UI.
 

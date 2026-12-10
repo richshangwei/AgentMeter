@@ -130,7 +130,7 @@ const quotaErrors = {
   terminal_quota_timeout:'Claude 未及時回傳額度，請確認登入後重試。',
   terminal_schema_changed:'Claude 畫面格式變更，暫時無法辨識額度。',
   quota_schema_unrecognized:'官方額度格式變更，暫時無法辨識。',
-  cli_quota_request_failed:'Antigravity 額度讀取失敗，請確認官方工具的登入狀態。',
+  cli_quota_request_failed:'額度讀取失敗，請確認官方工具的登入狀態。',
   permission_denied:'目前帳號沒有讀取此額度的權限。',
   timeout:'讀取逾時，請稍後重試。',
   quota_missing:'服務沒有回傳可用額度。',
@@ -140,21 +140,23 @@ const providerSetup = {
   codex:'Codex：安裝 Codex CLI 並完成登入（codex login），再按「重新整理」。',
   claude:'Claude Code：安裝 Claude Code CLI 並完成登入（claude login），再按「重新整理」。',
   copilot:'GitHub Copilot：安裝 GitHub Copilot CLI，執行 copilot login（或 gh auth login）後按「重新整理」。',
-  antigravity:'Antigravity：請重新執行 AgentMeter 安裝程式以補齊內建官方工具，確認後再按「重新整理」。'
+  antigravity:'Antigravity：請重新執行 AgentMeter 安裝程式以補齊內建官方工具，確認後再按「重新整理」。',
+  grok:'Grok：請確認 Grok CLI 已安裝並登入，再按「重新整理」。'
 };
 const desktopGuides = {
   codex:{name:'Codex',url:'https://learn.chatgpt.com/docs/codex/cli',steps:['依 Windows 官方說明安裝 Codex CLI。','在終端機執行 codex，使用 ChatGPT 帳號完成登入。','回到 AgentMeter 按「更新」，確認卡片出現額度。']},
   claude:{name:'Claude Code',url:'https://docs.anthropic.com/en/docs/claude-code/getting-started',steps:['依 Anthropic 官方說明安裝 Claude Code。','在終端機執行 claude，完成登入；若提示工作目錄信任，回 AgentMeter 按「啟用讀取」。','回到 AgentMeter 按「更新」，確認卡片出現額度。']},
   copilot:{name:'GitHub Copilot',url:'https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli',steps:['依 GitHub 官方說明安裝 Copilot CLI。','執行 copilot login；必要時先執行 gh auth login，完成帳號驗證。','確認方案或組織政策允許 Copilot CLI，再回 AgentMeter 按「更新」。']},
-  antigravity:{name:'Antigravity',url:'https://codelabs.developers.google.com/antigravity-cli-hands-on',steps:['先重新執行 AgentMeter 安裝程式，補齊內建收集元件。','若仍缺少工具，依 Google 官方教學安裝並執行 agy 完成登入。','回到 AgentMeter 按「更新」，確認卡片出現額度。']}
+  antigravity:{name:'Antigravity',url:'https://codelabs.developers.google.com/antigravity-cli-hands-on',steps:['先重新執行 AgentMeter 安裝程式，補齊內建收集元件。','若仍缺少工具，依 Google 官方教學安裝並執行 agy 完成登入。','回到 AgentMeter 按「更新」，確認卡片出現額度。']},
+  grok:{name:'Grok',url:'',steps:['確認 Grok CLI 已安裝並完成登入。','確認 grok usage --json 可回傳額度。','回到 AgentMeter 按「更新」。']}
 };
 function showDesktopGuide(provider){const guide=desktopGuides[provider]||{name:desktopProviderName(provider),url:'',steps:['安裝此監控來源的官方工具。','完成官方工具登入或授權。','回到 AgentMeter 按「更新」重試。']};get('desktop-guide-title').textContent=`${guide.name} 安裝與連線`;get('desktop-guide-steps').replaceChildren(...guide.steps.map(text=>{const item=document.createElement('li');item.textContent=text;return item;}));const link=get('desktop-guide-link');link.hidden=!guide.url;if(guide.url)link.href=guide.url;else link.removeAttribute('href');get('desktop-guide-dialog').showModal();}
 function updateDesktopGuideButton(provider,visible){const card=get(provider+'-card');if(!card?.querySelector)return;let button=card.querySelector('.desktop-guide-button');if(!button){const update=card.querySelector('button[data-provider]');if(!update)return;let row=update.parentElement?.classList?.contains('button-row')?update.parentElement:null;if(!row){row=document.createElement('div');row.className='button-row';update.replaceWith(row);row.append(update);}button=document.createElement('button');button.className='ghost desktop-guide-button';button.textContent='安裝步驟';button.onclick=()=>showDesktopGuide(provider);row.append(button);}button.hidden=!visible;}
 const desktopCatalog = {
-  codex:{name:'Codex'},claude:{name:'Claude Code'},copilot:{name:'GitHub Copilot'},antigravity:{name:'Antigravity'}
+  codex:{name:'Codex'},claude:{name:'Claude Code'},copilot:{name:'GitHub Copilot'},antigravity:{name:'Antigravity'},grok:{name:'Grok'}
 };
 const desktopNames=Object.fromEntries(Object.entries(desktopCatalog).map(([id,item])=>[id,item.name]));
-const coreDesktopProviders=['codex','claude','copilot','antigravity'];
+const coreDesktopProviders=['codex','claude','copilot','antigravity','grok'];
 let desktopAvailable = [...coreDesktopProviders], desktopSelection = null, desktopPage = 0, desktopOptionPage = 0, desktopOptionsSignature = '';
 function validDesktopProviderId(value) {
   return typeof value === 'string' && /^[a-z0-9][a-z0-9._-]{0,79}$/.test(value) && value !== 'constructor' && value !== '__proto__' && !value.startsWith('desktop-');
@@ -166,7 +168,11 @@ function loadDesktopSelection() {
   if (desktopSelection !== null) return desktopSelection;
   try {
     const raw = window.localStorage?.getItem(desktopMonitorKey);
-    desktopSelection = normalizeDesktopSelection(raw == null ? null : JSON.parse(raw),desktopAvailable);
+    const saved=raw == null ? null : JSON.parse(raw);
+    const migrated=window.localStorage?.getItem('agentmeter.grok-selection-migrated.v1');
+    desktopSelection = normalizeDesktopSelection(Array.isArray(saved) && !migrated ? [...saved,'grok'] : saved,desktopAvailable);
+    if (Array.isArray(saved) && !migrated) window.localStorage?.setItem(desktopMonitorKey,JSON.stringify(desktopSelection));
+    window.localStorage?.setItem('agentmeter.grok-selection-migrated.v1','true');
   } catch { desktopSelection = normalizeDesktopSelection(null,desktopAvailable); }
   return desktopSelection;
 }
@@ -433,7 +439,8 @@ function render(snapshot) {
     const messageText = failed ? quotaErrorMessage(name, provider.failure_code) :
       name === 'copilot' ? '顯示 Premium interactions 權益，不是 Billing 或 AI credits 餘額。' :
       name === 'claude' ? '自動讀取官方 /usage；終端格式相容性仍屬實驗性。' :
-      name === 'antigravity' ? '自動讀取官方 CLI 額度；不需要手動提供資料檔。' : '沿用本機 Codex 登入，自動取得官方額度。';
+      name === 'antigravity' ? '自動讀取官方 CLI 額度；不需要手動提供資料檔。' :
+      name === 'grok' ? '讀取 Grok CLI 回報的額度。' : '沿用本機 Codex 登入，自動取得官方額度。';
     get(name+'-message').textContent = messageText;
     get(name+'-message').title = messageText;
     if (!failed) get(name+'-time').title += '\n'+messageText;

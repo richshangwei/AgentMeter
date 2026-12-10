@@ -67,5 +67,14 @@ test('HUD height stays compact and bounded for the supported visible row count',
   assert.equal(context.hudHeight(0),48);
   assert.equal(context.hudHeight(1),48);
   assert.equal(context.hudHeight(4),132);
-  assert.equal(context.hudHeight(99),132);
+  assert.equal(context.hudHeight(5),160);
+  assert.equal(context.hudHeight(99),160);
+});
+
+test('HUD shows Grok as the fifth selected provider',()=>{
+  const selection=['codex','claude','copilot','antigravity','grok'];
+  const rows=context.hudRows({provider_states:[{provider:'grok',quota_windows:[{remaining_percent:41}]}]},selection,{grok:'Grok'});
+  assert.equal(rows.length,5);
+  assert.equal(rows[4].name,'Grok');
+  assert.equal(rows[4].value,'41%');
 });

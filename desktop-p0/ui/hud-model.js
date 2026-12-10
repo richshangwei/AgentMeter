@@ -10,7 +10,7 @@ function normalizeHudOpacity(value) {
 
 function normalizeHudSelection(raw, fallback = []) {
   const values=Array.isArray(raw)?raw:fallback;
-  return [...new Set(values)].filter(value=>typeof value==='string'&&/^[a-z0-9][a-z0-9._-]{0,79}$/.test(value)&&value!=='constructor'&&value!=='__proto__'&&!value.startsWith('desktop-')).slice(0,4);
+  return [...new Set(values)].filter(value=>typeof value==='string'&&/^[a-z0-9][a-z0-9._-]{0,79}$/.test(value)&&value!=='constructor'&&value!=='__proto__'&&!value.startsWith('desktop-')).slice(0,5);
 }
 
 function hudNumber(value) {
@@ -44,6 +44,6 @@ function hudRows(snapshot, selection, names = {}) {
 }
 
 function hudHeight(count) {
-  const rows=Math.max(1,Math.min(4,Math.floor(Number(count)||0)));
+  const rows=Math.max(1,Math.min(5,Math.floor(Number(count)||0)));
   return 20+rows*28;
 }

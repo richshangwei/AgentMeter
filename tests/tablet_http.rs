@@ -115,7 +115,14 @@ fn live_store_flows_through_authenticated_http_sse_and_coalesced_refresh() {
     ];
     let initial = body(&http(&server, "GET", "/api/v1/dashboard", &auth, ""));
     assert_eq!(initial["provider_data"], "live");
-    assert_eq!(initial["providers"].as_array().unwrap().len(), 4);
+    assert_eq!(initial["providers"].as_array().unwrap().len(), 5);
+    assert!(
+        initial["providers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|p| p["provider"] == "grok")
+    );
     assert!(
         initial["providers"]
             .as_array()
@@ -188,6 +195,16 @@ fn live_store_flows_through_authenticated_http_sse_and_coalesced_refresh() {
             "/api/v1/refresh",
             &auth,
             r#"{"source":"antigravity"}"#
+        ))["result"],
+        "accepted"
+    );
+    assert_eq!(
+        body(&http(
+            &server,
+            "POST",
+            "/api/v1/refresh",
+            &auth,
+            r#"{"source":"grok"}"#
         ))["result"],
         "accepted"
     );
@@ -334,7 +351,7 @@ fn public_client_has_no_secrets_and_browser_post_keeps_authorization_boundary() 
         "{}",
     );
     assert_eq!(status(&snapshot), 200);
-    assert_eq!(body(&snapshot)["providers"].as_array().unwrap().len(), 4);
+    assert_eq!(body(&snapshot)["providers"].as_array().unwrap().len(), 5);
     let wrong_origin = request(
         server.addr(),
         &format!(
@@ -1069,7 +1086,7 @@ fn dashboard_preserves_source_usage_and_deduplicates_account_quota() {
     let snapshot = body(&response);
     assert_eq!(snapshot["schema_version"], 1);
     assert!(!snapshot["stream_id"].as_str().unwrap().is_empty());
-    assert_eq!(snapshot["providers"].as_array().unwrap().len(), 4);
+    assert_eq!(snapshot["providers"].as_array().unwrap().len(), 5);
     let codex = snapshot["providers"]
         .as_array()
         .unwrap()

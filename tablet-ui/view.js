@@ -127,6 +127,11 @@ const providerGuides = {
     '若仍缺少工具，開啟 Google 官方 Antigravity CLI 教學並完成 Windows 安裝。',
     '執行 agy，使用 Google OAuth 登入並完成條款／工作目錄確認。',
     '回到桌機 AgentMeter 按 Antigravity 的「重新整理」，再回平板更新。'
+  ]},
+  grok:{name:'Grok',url:'https://github.com/xai-org/grok-build',steps:[
+    '在桌機依 Grok 官方說明安裝 Grok CLI。',
+    '在桌機終端機執行 grok login，完成 Grok 帳號登入。',
+    '回到桌機 AgentMeter 按 Grok 的「重新整理」，再回平板更新。'
   ]}
 };
 

@@ -1,4 +1,4 @@
-const hudNames={codex:'Codex',claude:'Claude Code',copilot:'GitHub Copilot',antigravity:'Antigravity'};
+const hudNames={codex:'Codex',claude:'Claude Code',copilot:'GitHub Copilot',antigravity:'Antigravity',grok:'Grok'};
 let hudSnapshot=null,hudBusy=false;
 
 function hudStorage(key,fallback) {

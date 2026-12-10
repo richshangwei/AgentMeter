@@ -73,8 +73,8 @@ if (-not $env:APPDATA -or -not $env:LOCALAPPDATA) {
 }
 
 $bundleId = 'com.agentmeter.p0'
-$productName = 'AgentMeter P0'
-$startupName = 'AgentMeter P0'
+$productName = (Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot '../desktop-p0/tauri.conf.json') | ConvertFrom-Json).productName
+$startupName = $productName
 $legacyStartupName = 'AgentMeterP0'
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$productName"

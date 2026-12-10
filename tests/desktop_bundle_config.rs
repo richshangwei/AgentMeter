@@ -33,7 +33,7 @@ fn nsis_bundle_is_enabled_with_approved_webview2_strategy() {
 fn package_identity_version_and_frontend_are_explicit_and_consistent() {
     let config = config();
     assert_eq!(config["identifier"], "com.agentmeter.p0");
-    assert_eq!(config["productName"], "AgentMeter P0");
+    assert_eq!(config["productName"], "AgentMeter 用量");
     let desktop_manifest = include_str!("../desktop-p0/Cargo.toml");
     let desktop_version = desktop_manifest
         .split("[build-dependencies]")
@@ -225,7 +225,8 @@ fn desktop_tablet_controls_keep_pair_codes_ephemeral_and_out_of_navigation() {
         assert!(
             line.contains("desktopMonitorKey")
                 || line.contains("hudEnabledKey")
-                || line.contains("hudOpacityKey"),
+                || line.contains("hudOpacityKey")
+                || line.contains("agentmeter.grok-selection-migrated.v1"),
             "localStorage may persist display preferences only, never pairing material"
         );
     }
@@ -263,8 +264,10 @@ fn desktop_uses_the_proven_quota_paths_without_manual_sources() {
 
 #[test]
 fn uninstall_hook_requires_explicit_purge_and_never_deletes_data_itself() {
-    let hook = include_str!("../desktop-p0/nsis/installer-hooks.nsh");
-    assert!(hook.contains("NSIS_HOOK_PREUNINSTALL"));
+    let hook = include_str!("../desktop-p0/nsis/installer-hooks.nsh")
+        .split_once("!macro NSIS_HOOK_PREUNINSTALL")
+        .expect("uninstall hook")
+        .1;
     assert!(hook.contains("$CMDLINE \"/PURGE\""));
     assert!(hook.contains("StrCpy $DeleteAppDataCheckboxState 1"));
     assert!(hook.contains("$UpdateMode <> 1"));

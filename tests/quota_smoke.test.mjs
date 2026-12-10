@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {codexWindows,copilotWindows,claudeWindows,antigravityWindows,confirmClaudeTrust} from '../scripts/quota-smoke.mjs';
+import {codexWindows,copilotWindows,claudeWindows,antigravityWindows,grokWindows,confirmClaudeTrust} from '../scripts/quota-smoke.mjs';
+
+test('Grok accepts only an actual valid plan percentage and preserves the reset', () => {
+  assert.deepEqual(grokWindows({status:'ok',period:'weekly',usedPercent:26.11,resetsAt:'2026-12-17T14:49:09Z'}),
+    [{bucket:'Grok CLI',window:'weekly',remaining_percent:73.89,resets_at:'2026-12-17T14:49:09Z'}]);
+  assert.equal(grokWindows({status:'ok',period:'weekly',usedPercent:0})[0].remaining_percent,100);
+  for (const value of [null, '10', -1, 101]) assert.deepEqual(grokWindows({status:'ok',usedPercent:value}),[]);
+  assert.deepEqual(grokWindows({status:'error',usedPercent:20}),[]);
+  assert.equal(grokWindows({status:'ok',usedPercent:20,resetsAt:'bad'})[0].resets_at,null);
+});
 
 test('Claude trust confirmation waits for the interactive prompt and rechecks it',() => {
   const writes=[]; let callback;

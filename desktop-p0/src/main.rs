@@ -21,7 +21,7 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
 
-const STARTUP_VALUE: &str = "AgentMeter P0";
+const STARTUP_VALUE: &str = "AgentMeter 用量";
 const LEGACY_STARTUP_VALUE: &str = "AgentMeterP0";
 
 fn show_main(app: &tauri::AppHandle) {
@@ -57,6 +57,7 @@ fn set_startup(enabled: bool) -> Result<(), String> {
             "cannot remove startup registration '{name}': {error}"
         )),
     };
+    delete_value("AgentMeter P0")?;
     if enabled {
         delete_value(LEGACY_STARTUP_VALUE)?;
         let executable =

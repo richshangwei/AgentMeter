@@ -381,7 +381,7 @@ impl State {
                 );
             }
         }
-        let provider_runtime = ["codex", "claude", "copilot", "antigravity"]
+        let provider_runtime = PROVIDERS
             .into_iter()
             .map(|provider| {
                 let behavior = config
@@ -459,7 +459,7 @@ impl State {
                 .unwrap_or_default()
                 .as_millis(),
             paused: false,
-            providers: ["codex", "claude", "copilot", "antigravity"]
+            providers: PROVIDERS
                 .into_iter()
                 .map(|id| {
                     provider(

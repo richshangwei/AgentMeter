@@ -3,7 +3,7 @@ import {collectProviders} from './quota-smoke.mjs';
 import {dirname,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const [provider,workdir,trust] = process.argv.slice(2);
-if (!['all','codex','claude','copilot','antigravity'].includes(provider) || !workdir || !isAbsolute(workdir) ||
+if (!['all','codex','claude','copilot','antigravity','grok'].includes(provider) || !workdir || !isAbsolute(workdir) ||
     (trust !== undefined && trust !== '--allow-workspace-trust')) process.exit(2);
 try {
   const results = await collectProviders({provider,workdir,runtimeDir:dirname(fileURLToPath(import.meta.url)),allowWorkspaceTrust:trust === '--allow-workspace-trust'});

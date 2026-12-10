@@ -97,6 +97,13 @@ export function copilotWindows(result) {
       ? [{bucket,remaining_percent:q.remainingPercentage,entitlement:q.entitlementRequests ?? null,used:q.usedRequests ?? null,
           reported_reset_at:q.resetDate ?? null,reset_time_verified:false}] : []);
 }
+export function grokWindows(result) {
+  const used = result?.usedPercent;
+  if (result?.status !== 'ok' || typeof used !== 'number' || !Number.isFinite(used) || used < 0 || used > 100) return [];
+  const window = ['weekly','monthly','daily'].includes(result.period) ? result.period : '';
+  const resets_at = typeof result.resetsAt === 'string' && Number.isFinite(Date.parse(result.resetsAt)) ? result.resetsAt : null;
+  return [{bucket:'Grok CLI',window,remaining_percent:100-used,resets_at}];
+}
 export function antigravityWindows(text) {
   const rows = text.trim().split(/\r?\n/).map(line => line.split('\t'));
   if (!rows.length || rows.some(r => r.length !== 4)) return [];
@@ -201,7 +208,7 @@ async function probe(provider, exe, args, framed, get, env) {
 }
 export async function collectProviders(options = {}) {
   const provider = options.provider || 'all';
-  if (!['all','codex','copilot','claude','antigravity'].includes(provider)) throw new Error('unknown_provider');
+  if (!['all','codex','copilot','claude','antigravity','grok'].includes(provider)) throw new Error('unknown_provider');
   workingDirectory = options.workdir || join(root,'.scratch/quota-smoke-runtime');
   runtimeDirectory = options.runtimeDir || join(root,'.scratch/quota-smoke-runtime');
   if (!isAbsolute(workingDirectory) || !isAbsolute(runtimeDirectory)) throw new Error('absolute_runtime_required');
@@ -288,6 +295,21 @@ export async function collectProviders(options = {}) {
     } catch { antigravity.reason = 'cli_quota_request_failed'; antigravity.status = 'FAIL'; }
   }
   results.push({...antigravity,collected_at:Date.now()});
+  }
+  if (provider === 'all' || provider === 'grok') {
+    const exe = findExe('grok.exe',[join(process.env.USERPROFILE || '', '.grok/bin/grok.exe')]);
+    let result = {provider:'grok',status:'BLOCKED',reason:'cli_not_found',quota:[]};
+    if (exe) {
+      try {
+        const {stdout} = await run(exe,['usage','--json'],{cwd:workingDirectory,windowsHide:true,timeout:30_000,maxBuffer:65536});
+        const quota = grokWindows(JSON.parse(stdout));
+        result = {provider:'grok',status:quota.length ? 'PASS':'FAIL',reason:quota.length ? 'live_cli_quota_received':'quota_schema_unrecognized',quota};
+      } catch (error) {
+        const reason = /not signed in|not authenticated|login required/i.test(String(error.stderr || '')) ? 'authentication_required' : 'cli_quota_request_failed';
+        result = {provider:'grok',status:'FAIL',reason,quota:[]};
+      }
+    }
+    results.push({...result,collected_at:Date.now()});
   }
   return results;
 }

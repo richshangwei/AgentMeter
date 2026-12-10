@@ -227,3 +227,17 @@
 - 失誤：只確認主視窗有回應，忽略再次啟動會喚回已安裝的舊版。
 - 偵測：`Get-Process -Name agentmeter-desktop-p0` 的 `Path` 與預期的修正版路徑不同。
 - 預防：切換版本後核對程序路徑；涉及收集器更新時，比對同目錄 `quota-helper/agy.exe` 的 SHA-512，並從該目錄執行桌面收集入口確認資料。
+
+## 2026-12-10 版本清理前核對專案版本
+
+- 失誤：僅依 Git 標籤判斷最新版本，忽略主分支已有較新的版本提交。
+- 偵測：使用者指出專案實際版本為 0.3.2，版本設定與提交紀錄均證實。
+- 預防：清理版本前，交叉核對版本設定、提交紀錄、標籤及 Release 草稿，區分程式版本與已發布版本。
+- 檢查：搜尋版本設定並執行 `git log`、`git tag`，比對 GitHub Release 狀態。
+
+## 2026-12-11 清理標籤前先確認 Release 與更新來源
+
+- 失誤：清除舊版本標籤時未核對已發布 Release 對標籤的依賴，導致 latest 更新來源失效。
+- 偵測：GitHub releases/latest 回傳 404，先前公開的 v0.2.9 Release 變為草稿。
+- 預防：刪除版本標籤前檢查對應 Release、下載連結及更新 manifest；若牽涉對外發布，先準備可驗證的替代版本並確認切換方案。
+- 檢查：比對 GitHub Release draft 狀態、latest endpoint HTTP 回應、manifest、簽章與版本高低。

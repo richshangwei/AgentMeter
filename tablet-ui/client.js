@@ -1,7 +1,7 @@
 const get = id => document.getElementById(id);
-const providerCatalog = {codex:{name:'Codex'},claude:{name:'Claude Code'},copilot:{name:'GitHub Copilot'},antigravity:{name:'Antigravity'}};
+const providerCatalog = {codex:{name:'Codex'},claude:{name:'Claude Code'},copilot:{name:'GitHub Copilot'},antigravity:{name:'Antigravity'},grok:{name:'Grok'}};
 const providerNames = Object.fromEntries(Object.entries(providerCatalog).map(([id,item])=>[id,item.name]));
-const providerAccents = {codex:'#35dcff',claude:'#ffae57',copilot:'#52dcff',antigravity:'#a478ff'};
+const providerAccents = {codex:'#35dcff',claude:'#ffae57',copilot:'#52dcff',antigravity:'#a478ff',grok:'#b5c9e0'};
 const providerIcons = {codex:'/assets/codex-icon.png',claude:'/assets/claude-icon.png',copilot:'/assets/copilot-icon.png',antigravity:'/assets/antigravity-icon.png'};
 function providerName(provider){return Object.prototype.hasOwnProperty.call(providerNames,provider)?providerNames[provider]:provider;}
 function providerAccent(provider){return Object.prototype.hasOwnProperty.call(providerAccents,provider)?providerAccents[provider]:'#1269ed';}
