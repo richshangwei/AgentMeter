@@ -17,15 +17,15 @@
 .cards[data-density="roomy"] .lane-text { font-size: 14px; }
 
 /* Bright themes: keep the coloured text at readable contrast on white surfaces. */
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .run-lane[data-level="warning"] { --lane-color: #8f5200; }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .run-lane[data-level="danger"] { --lane-color: #b3203f; }
-:root:is([data-theme="light"], [data-theme="pets"], [data-theme="hamster"]) .run-lane[data-level="good"] { --lane-color: #08735d; }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .run-lane[data-level="warning"] { --lane-color: #8f5200; }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .run-lane[data-level="danger"] { --lane-color: #b3203f; }
+:root:is([data-theme="light"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .run-lane[data-level="good"] { --lane-color: #08735d; }
 
 /* ---------- 可愛動物 ---------- */
-:root[data-theme="pets"] .run-lane { --pet-size: 60px; display: grid; grid-template-columns: minmax(84px, 1fr) minmax(0, auto); align-items: center; gap: 10px; height: 52px; }
-:root[data-theme="pets"] .cards[data-density="roomy"] .run-lane { --pet-size: 86px; height: 72px; }
-:root[data-theme="pets"] .lane-text::before { content: ""; }
-:root[data-theme="pets"] .lane-track { position: relative; display: block; align-self: stretch; min-width: 0; overflow: hidden; border-radius: 14px; background: linear-gradient(180deg, #e3f4ff 0 62%, #cdebb0 62% 100%); color: #5a3a1e; }
+:root:is([data-theme="pets"], [data-theme="chase"]) .run-lane { --pet-size: 60px; display: grid; grid-template-columns: minmax(84px, 1fr) minmax(0, auto); align-items: center; gap: 10px; height: 52px; }
+:root:is([data-theme="pets"], [data-theme="chase"]) .cards[data-density="roomy"] .run-lane { --pet-size: 86px; height: 72px; }
+:root:is([data-theme="pets"], [data-theme="chase"]) .lane-text::before { content: ""; }
+:root:is([data-theme="pets"], [data-theme="chase"]) .lane-track { position: relative; display: block; align-self: stretch; min-width: 0; overflow: hidden; border-radius: 14px; background: linear-gradient(180deg, #e3f4ff 0 62%, #cdebb0 62% 100%); color: #5a3a1e; }
 /* Finish line */
 :root[data-theme="pets"] .lane-track::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 8px; background: repeating-conic-gradient(#fff 0 25%, #8a5a34 0 50%) 0 0 / 8px 8px; opacity: .7; }
 /* Grass tufts scroll faster as consumption speeds up */

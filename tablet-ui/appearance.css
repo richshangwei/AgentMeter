@@ -1,0 +1,78 @@
+.appearance { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; padding-block:16px; border-bottom:1px solid var(--border,#345671) }
+.appearance label:not(.hamster-option) { display:flex; align-items:center; gap:8px; min-height:44px }
+.appearance small, .hamster-options { width:100% }
+.appearance small { color:var(--muted) }
+.appearance input { width:20px; height:20px; accent-color:var(--mint) }
+#theme-select { font:inherit; min-height:44px; border-radius:10px; padding-inline:10px; color:#132c44; background:white; border:1px solid #8298ad }
+:root:not([data-theme="dark"]) :is(.card,.pairing,.dashboard-empty) {
+  color:var(--text); background:var(--surface); border-color:var(--line);
+  box-shadow:0 6px 20px #33415515; backdrop-filter:none;
+}
+:root:not([data-theme="dark"]) :is(.metric-value,.unknown strong,.dashboard-empty strong,dialog) { color:var(--text) }
+:root:not([data-theme="dark"]) :is(.metric-label,.card-foot,.meta,.brand small,.connection,.unknown,.catalog-badge,.guide-steps li) { color:var(--text-soft) }
+:root:not([data-theme="dark"]) :is(.secondary-metric,.chip) { background:var(--surface-sunken) }
+:root:not([data-theme="dark"]) .chip { color:#08735d }
+:root:not([data-theme="dark"]) .chip.error { color:#a91c45 }
+:root:not([data-theme="dark"]) .chip.stale { color:#864900 }
+:root:not([data-theme="dark"]) .brand strong span { color:#007268 }
+:root:not([data-theme="dark"]) .monitor-option { padding-inline:8px; border-radius:10px; margin-block:6px }
+
+/* Keep long quota lists scrollable without pushing the scene or controls off the card. */
+.grid .card { container-type:size; overflow:auto }
+.card > :not(.metrics) { flex-shrink:0 }
+.grid .metrics { align-content:safe center; overflow:auto; min-height:min(62px,36cqh) }
+.grid .metric:first-child { min-height:clamp(60px,32cqh,145px); grid-template-columns:minmax(0,38%) minmax(0,1fr) }
+.grid .metric:first-child::before { width:min(100%,32cqh,145px) }
+.grid .metric:first-child .metric-value { font-size:clamp(16px,min(8cqw,9cqh),44px) }
+:root[data-theme="hamster"] .grid .window > .habitat { display:block; grid-column:1/-1; height:54px; --level:var(--accent) }
+:root[data-theme="hamster"] .grid .window { grid-template-columns:1fr auto; grid-template-rows:auto auto; min-height:86px; padding:4px 8px }
+:root[data-theme="hamster"] .grid .window :is(.metric-label,.metric-value) { grid-column:auto; grid-row:auto; place-self:center start }
+:root[data-theme="hamster"] .grid .window .metric-value { font-size:20px }
+:root[data-theme="hamster"] .window:first-child::before, :root[data-theme="hamster"] .window .track { display:none }
+:root:is([data-theme="chase"],[data-theme="pets"]) .grid .run-lane { grid-template-columns:minmax(0,1fr); grid-template-rows:clamp(46px,18cqh,88px) auto; height:auto; gap:3px; margin-block:3px }
+@container (max-height:330px) {
+  .card-head { padding-bottom:3px; gap:5px }
+  .provider-badge { width:30px; height:30px; border-radius:8px }
+  .card h2 { font-size:15px }
+  .card-foot,.chip { display:none }
+  .card-actions { position:absolute; top:4px; right:7px; margin:0 }
+  .card-actions button { font-size:12px; padding-inline:10px }
+  .card-actions button:first-child:not(:last-child) { display:none }
+  .card-head { min-height:44px; padding-right:75px }
+  :root:is([data-theme="chase"],[data-theme="pets"]) .grid .run-lane { grid-template-columns:minmax(0,1fr) minmax(0,45%); grid-template-rows:46px }
+}
+@container (max-width:310px) {
+  .chip { display:none }
+  .card-head { gap:4px }
+  .grid .metric:first-child { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; min-height:46px }
+  .grid .metric:first-child::before,.grid .metric:first-child .track { display:none }
+  .grid .metric:first-child :is(.metric-label,.metric-value) { grid-column:1; grid-row:auto; justify-self:center; max-width:100% }
+  .grid .metric:first-child .metric-value { font-size:24px }
+  :root:is([data-theme="chase"],[data-theme="pets"]) .grid .run-lane { grid-template-columns:minmax(0,1fr); grid-template-rows:46px auto }
+}
+@media (max-height:600px) {
+  .dashboard { grid-template-rows:minmax(0,1fr) auto }
+  .grid[data-count="3"] .card { display:flex }
+}
+@media (max-height:600px), (max-width:520px) {
+  .connection + .toolbar { margin-left:auto }
+}
+@container (max-width:310px) and (min-height:262px) {
+  .card-head { padding-right:0 }
+  .card-actions { position:static; margin-top:6px }
+  .grid .secondary-metric { display:grid; min-height:40px }
+}
+@container (min-width:311px) and (max-height:165px) {
+  .grid .card[data-lane="true"] .metrics { margin-right:50% }
+  .grid .metrics { min-height:0; margin-block:0 }
+  .grid .metric:first-child { min-height:40px }
+  .grid .card[data-lane="true"] .run-lane { position:absolute; right:8px; bottom:5px; width:47%; grid-template-columns:1fr; grid-template-rows:44px auto }
+  .grid .card .lane-text { font-size:11px }
+  :root:not([data-theme="pets"],[data-theme="chase"]) .grid .card .run-lane { grid-template-rows:auto }
+}
+@container (min-width:311px) and (max-height:108px) {
+  .grid .card[data-lane="true"] .card-head { width:28%; padding:0 }
+  .grid .card[data-lane="true"] .metrics { position:absolute; left:29%; top:5px; bottom:5px; width:22%; margin:0 }
+  .grid .card[data-lane="true"] .run-lane { width:34%; right:12%; bottom:auto; top:50%; transform:translateY(-50%); grid-template-columns:1fr 1fr; grid-template-rows:44px }
+  .grid .card .lane-text { white-space:normal; line-height:1.2 }
+}

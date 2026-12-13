@@ -699,6 +699,62 @@ fn handle_connection(mut stream: TcpStream, state: Arc<Mutex<State>>, origin: &s
             return;
         }
         let asset = match request.path.as_str() {
+            "/theme.js" => Some((
+                "text/javascript; charset=utf-8",
+                include_str!("../desktop-p0/ui/theme.js"),
+            )),
+            "/forecast.js" => Some((
+                "text/javascript; charset=utf-8",
+                include_str!("../desktop-p0/ui/forecast.js"),
+            )),
+            "/pets.js" => Some((
+                "text/javascript; charset=utf-8",
+                include_str!("../desktop-p0/ui/pets.js"),
+            )),
+            "/hamsters.js" => Some((
+                "text/javascript; charset=utf-8",
+                include_str!("../desktop-p0/ui/hamsters.js"),
+            )),
+            "/chase.js" => Some((
+                "text/javascript; charset=utf-8",
+                include_str!("../desktop-p0/ui/chase.js"),
+            )),
+            "/lanes.js" => Some((
+                "text/javascript; charset=utf-8",
+                include_str!("../desktop-p0/ui/lanes.js"),
+            )),
+            "/themes.css" => Some((
+                "text/css; charset=utf-8",
+                include_str!("../desktop-p0/ui/themes.css"),
+            )),
+            "/pets.css" => Some((
+                "text/css; charset=utf-8",
+                include_str!("../desktop-p0/ui/pets.css"),
+            )),
+            "/hamsters.css" => Some((
+                "text/css; charset=utf-8",
+                include_str!("../desktop-p0/ui/hamsters.css"),
+            )),
+            "/chase.css" => Some((
+                "text/css; charset=utf-8",
+                include_str!("../desktop-p0/ui/chase.css"),
+            )),
+            "/lanes.css" => Some((
+                "text/css; charset=utf-8",
+                include_str!("../desktop-p0/ui/lanes.css"),
+            )),
+            "/assets/paws.svg" => Some((
+                "image/svg+xml; charset=utf-8",
+                include_str!("../desktop-p0/ui/assets/paws.svg"),
+            )),
+            "/assets/seeds.svg" => Some((
+                "image/svg+xml; charset=utf-8",
+                include_str!("../desktop-p0/ui/assets/seeds.svg"),
+            )),
+            "/appearance.css" => Some((
+                "text/css; charset=utf-8",
+                include_str!("../tablet-ui/appearance.css"),
+            )),
             "/recovery.js" => Some((
                 "text/javascript; charset=utf-8",
                 include_str!("../tablet-ui/recovery.js"),
@@ -726,7 +782,7 @@ fn handle_connection(mut stream: TcpStream, state: Arc<Mutex<State>>, origin: &s
                 "Cache-Control: no-store".into(),
                 "Referrer-Policy: no-referrer".into(),
                 "X-Content-Type-Options: nosniff".into(),
-                "Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'".into(),
+                "Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'".into(),
             ]);
             return;
         }

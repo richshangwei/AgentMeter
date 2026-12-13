@@ -173,6 +173,7 @@ fn main() {
             tablet_bridge::tablet_stop,
             tablet_bridge::tablet_pair_code,
             tablet_bridge::tablet_clear_pairing,
+            tablet_bridge::tablet_usb_devices,
             tablet_bridge::tablet_usb_connect,
             tablet_bridge::tablet_usb_disconnect,
             tablet_bridge::tablet_usb_recover,

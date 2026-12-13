@@ -39,7 +39,11 @@ function renderHud() {
     set('.hud-name',item.name);set('.hud-value',item.value);set('.hud-eta',forecastShortText(forecast.primary));
     row.dataset.level=forecastLevel(forecast.primary);
     if(document.documentElement.dataset.theme==='hamster')updateHabitat(row.querySelector('.habitat'),item.id,hamsterActivity(item.id,forecast.primary,forecast.rate,now),forecast.primary?forecastRemaining(forecast.primary.item):null,petStrideSeconds(forecast.rate));
-    else updatePet(row.querySelector('.pet'),petMood(forecast.primary,forecast.rate),forecast.rate);
+    else if(document.documentElement.dataset.theme==='chase'){
+      let scene=row.querySelector('.chase');
+      if(!scene)row.querySelector('.hud-pet').append(scene=createChase(item.id));
+      updateChase(scene,forecast.primary,forecast.rate,now);
+    } else updatePet(row.querySelector('.pet'),petMood(forecast.primary,forecast.rate),forecast.rate);
   });
   document.documentElement.style.setProperty('--surface-alpha',String(hudOpacity()/100));
 }

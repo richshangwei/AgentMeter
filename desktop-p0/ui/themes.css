@@ -1,8 +1,8 @@
 /* Alternate color themes. The default dark theme lives in style.css;
-   theme.js sets <html data-theme="light|aurora|pets|hamster"> from the saved preference. */
+   theme.js sets <html data-theme="light|aurora|pets|hamster|chase"> from the saved preference. */
 
-/* ---------- Shared bright base (light + aurora + pets + hamster) ---------- */
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) {
+/* ---------- Shared bright base (light + aurora + pets + hamster + chase) ---------- */
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) {
   color-scheme: light;
   --text: #10233a;
   --text-soft: #4a6178;
@@ -22,62 +22,62 @@
   --resource-detail: var(--text-soft);
   color: var(--text);
 }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .monitor-card[data-provider-card="codex"] { --accent: #0aa3d6; --accent-soft: rgba(10, 163, 214, .22); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .monitor-card[data-provider-card="claude"] { --accent: #ef8420; --accent-soft: rgba(239, 132, 32, .22); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .monitor-card[data-provider-card="copilot"] { --accent: #1d8fd0; --accent-soft: rgba(29, 143, 208, .22); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .monitor-card[data-provider-card="antigravity"] { --accent: #8257f0; --accent-soft: rgba(130, 87, 240, .22); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card[data-provider-card="codex"] { --accent: #0aa3d6; --accent-soft: rgba(10, 163, 214, .22); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card[data-provider-card="claude"] { --accent: #ef8420; --accent-soft: rgba(239, 132, 32, .22); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card[data-provider-card="copilot"] { --accent: #1d8fd0; --accent-soft: rgba(29, 143, 208, .22); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card[data-provider-card="antigravity"] { --accent: #8257f0; --accent-soft: rgba(130, 87, 240, .22); }
 
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) body::before { display: none; }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) body::before { display: none; }
 
 /* Controls */
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) button { border-color: transparent; box-shadow: 0 2px 8px rgba(18, 104, 190, .22); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .ghost { background: var(--surface); border-color: var(--border); color: var(--text); box-shadow: 0 1px 3px rgba(16, 35, 58, .08); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .ghost:hover { border-color: var(--line); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .setting-field select,
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .usb-fields input { background: #fff; color: var(--text); border-color: var(--border); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) button { border-color: transparent; box-shadow: 0 2px 8px rgba(18, 104, 190, .22); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .ghost { background: var(--surface); border-color: var(--border); color: var(--text); box-shadow: 0 1px 3px rgba(16, 35, 58, .08); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .ghost:hover { border-color: var(--line); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .setting-field select,
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .usb-fields input { background: #fff; color: var(--text); border-color: var(--border); }
 
 /* Header */
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .brand-icon { filter: none; }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) :is(.brand-divider, .sync-divider) { background: var(--border); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) :is(.brand-caption, .sync-label, .sync-summary, .auto-toggle, .pager span) { color: var(--text-soft); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .system-state::before { box-shadow: none; }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) footer { color: var(--text-faint); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .brand-icon { filter: none; }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) :is(.brand-divider, .sync-divider) { background: var(--border); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) :is(.brand-caption, .sync-label, .sync-summary, .auto-toggle, .pager span) { color: var(--text-soft); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .system-state::before { box-shadow: none; }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) footer { color: var(--text-faint); }
 
 /* Cards and quota tiles */
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .monitor-card { background: var(--surface); box-shadow: 0 6px 22px rgba(16, 35, 58, .08), 0 0 0 1px var(--accent-soft); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .monitor-card::after { opacity: .5; }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .provider-mark { filter: none; }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .provider-title p { color: var(--text-soft); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .heading > span { background: rgba(11, 143, 116, .08); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .heading > span::before { box-shadow: none; }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .heading .status-error { color: var(--danger); background: rgba(210, 58, 106, .08); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .window { background: var(--surface-sunken); border-color: var(--border); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .q-label { color: var(--text); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .q-value { color: var(--text); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) :is(.q-reset, .q-used, .hint) { color: var(--text-soft); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .quota-track { background: var(--ring-track); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .quota-fill { box-shadow: none; }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .monitor-card[data-failed="true"] .card-message { color: #b4441b; }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .empty-state { color: var(--text-soft); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) :is(.empty-state strong, .dashboard-empty strong) { color: var(--text); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .dashboard-empty { background: var(--surface); border-color: var(--line); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card { background: var(--surface); box-shadow: 0 6px 22px rgba(16, 35, 58, .08), 0 0 0 1px var(--accent-soft); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card::after { opacity: .5; }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .provider-mark { filter: none; }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .provider-title p { color: var(--text-soft); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .heading > span { background: rgba(11, 143, 116, .08); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .heading > span::before { box-shadow: none; }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .heading .status-error { color: var(--danger); background: rgba(210, 58, 106, .08); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .window { background: var(--surface-sunken); border-color: var(--border); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .q-label { color: var(--text); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .q-value { color: var(--text); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) :is(.q-reset, .q-used, .hint) { color: var(--text-soft); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .quota-track { background: var(--ring-track); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .quota-fill { box-shadow: none; }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card[data-failed="true"] .card-message { color: #b4441b; }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .empty-state { color: var(--text-soft); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) :is(.empty-state strong, .dashboard-empty strong) { color: var(--text); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .dashboard-empty { background: var(--surface); border-color: var(--line); }
 
 /* Local resources */
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .resource-tile { background: var(--surface); border-color: var(--border); box-shadow: 0 2px 10px rgba(16, 35, 58, .06); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .resource-tile { background: var(--surface); border-color: var(--border); box-shadow: 0 2px 10px rgba(16, 35, 58, .06); }
 
 /* Dialogs */
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) dialog { background: #fbfdff; color: var(--text); border-color: var(--border); box-shadow: 0 24px 70px rgba(16, 35, 58, .28); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) dialog::backdrop { background: rgba(16, 35, 58, .35); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) :is(.monitor-option, .connection-panel, .history-privacy, .history-kpi, .history-panel, .history-metric, .history-session, .history-content-body article, .history-signal, .history-turns li) { background: var(--surface-sunken); border-color: var(--border); color: var(--text); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .history-flow { background: var(--ring-track); border-color: var(--border); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .history-top-track { background: var(--ring-track); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) :is(.history-kpi strong, .history-panel figcaption, .history-panel h3, .history-flow-legend strong, .history-signal strong, .history-top-sessions li strong, .history-method summary, .history-metric strong, .history-session > summary strong, .history-turn-head strong, .history-content-body pre, .history-toolbar p, .history-content-actions p, .history-content-consent, #update-status, .monitor-option) { color: var(--text); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) :is(.history-kpi span, .history-kpi small, .history-flow-legend li, .history-signal p, .history-signal small, .history-top-sessions li > div:first-child, .history-top-sessions li small, .history-method, .history-price-note, .history-raw, .history-metric span, .history-session > summary span, .history-turn-head span, .history-content-body article > time, .history-provider-field, .update-option small, .usb-fields label, .guide-steps li, .catalog-badge) { color: var(--text-soft); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .history-content-warning { background: #fff6e5; border-color: rgba(194, 122, 0, .35); color: #7a4b00; }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .guide-steps li::before { background: rgba(11, 152, 201, .12); color: var(--cyan); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) :is(.update-panel, .hud-settings) { border-top-color: var(--border); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .hud-opacity { color: var(--text); }
-:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"]) .hud-opacity output { color: var(--text); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) dialog { background: #fbfdff; color: var(--text); border-color: var(--border); box-shadow: 0 24px 70px rgba(16, 35, 58, .28); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) dialog::backdrop { background: rgba(16, 35, 58, .35); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) :is(.monitor-option, .connection-panel, .history-privacy, .history-kpi, .history-panel, .history-metric, .history-session, .history-content-body article, .history-signal, .history-turns li) { background: var(--surface-sunken); border-color: var(--border); color: var(--text); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .history-flow { background: var(--ring-track); border-color: var(--border); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .history-top-track { background: var(--ring-track); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) :is(.history-kpi strong, .history-panel figcaption, .history-panel h3, .history-flow-legend strong, .history-signal strong, .history-top-sessions li strong, .history-method summary, .history-metric strong, .history-session > summary strong, .history-turn-head strong, .history-content-body pre, .history-toolbar p, .history-content-actions p, .history-content-consent, #update-status, .monitor-option) { color: var(--text); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) :is(.history-kpi span, .history-kpi small, .history-flow-legend li, .history-signal p, .history-signal small, .history-top-sessions li > div:first-child, .history-top-sessions li small, .history-method, .history-price-note, .history-raw, .history-metric span, .history-session > summary span, .history-turn-head span, .history-content-body article > time, .history-provider-field, .update-option small, .usb-fields label, .guide-steps li, .catalog-badge) { color: var(--text-soft); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .history-content-warning { background: #fff6e5; border-color: rgba(194, 122, 0, .35); color: #7a4b00; }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .guide-steps li::before { background: rgba(11, 152, 201, .12); color: var(--cyan); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) :is(.update-panel, .hud-settings) { border-top-color: var(--border); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .hud-opacity { color: var(--text); }
+:root:is([data-theme="light"], [data-theme="aurora"], [data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .hud-opacity output { color: var(--text); }
 
 /* ---------- 明亮清爽 (light) ---------- */
 :root[data-theme="light"] {
@@ -146,8 +146,8 @@
 :root[data-theme="aurora"] .resource-tile[data-level="low"] .resource-bar i { background: var(--danger); }
 :root[data-theme="aurora"] dialog { background: rgba(252, 251, 255, .96); backdrop-filter: blur(24px); }
 
-/* ---------- 可愛動物 (pets) 與倉鼠樂園 (hamster) ---------- */
-:root:is([data-theme="pets"], [data-theme="hamster"]) {
+/* ---------- 可愛動物、倉鼠樂園與貓抓老鼠 ---------- */
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) {
   background: #fff6e8;
   --bg: #fff6e8;
   --text: #4a3018;
@@ -162,7 +162,7 @@
   --cyan: #d9772b;
   --ring-track: rgba(196, 132, 72, .18);
 }
-:root:is([data-theme="pets"], [data-theme="hamster"]) body {
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) body {
   background:
     url("assets/paws.svg") 0 0 / 220px,
     radial-gradient(circle at 8% 0%, rgba(255, 196, 160, .6), transparent 40%),
@@ -170,18 +170,18 @@
     radial-gradient(circle at 80% 100%, rgba(255, 190, 205, .45), transparent 42%),
     #fff6e8;
 }
-:root:is([data-theme="pets"], [data-theme="hamster"]) .monitor-card[data-provider-card="codex"] { --accent: #e8913a; --accent-soft: rgba(232, 145, 58, .24); }
-:root:is([data-theme="pets"], [data-theme="hamster"]) .monitor-card[data-provider-card="claude"] { --accent: #c9804a; --accent-soft: rgba(201, 128, 74, .24); }
-:root:is([data-theme="pets"], [data-theme="hamster"]) .monitor-card[data-provider-card="copilot"] { --accent: #e5799a; --accent-soft: rgba(229, 121, 154, .24); }
-:root:is([data-theme="pets"], [data-theme="hamster"]) .monitor-card[data-provider-card="antigravity"] { --accent: #c99a2e; --accent-soft: rgba(201, 154, 46, .26); }
-:root:is([data-theme="pets"], [data-theme="hamster"]) button { border-radius: 999px; background: linear-gradient(180deg, #c9622a, #b5501c); color: #fff; box-shadow: 0 3px 10px rgba(181, 80, 28, .28); }
-:root:is([data-theme="pets"], [data-theme="hamster"]) .ghost { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(120, 72, 24, .14); }
-:root:is([data-theme="pets"], [data-theme="hamster"]) :is(.brand-name span, .eyebrow) { color: #b5501c; }
-:root:is([data-theme="pets"], [data-theme="hamster"]) .heading > span { background: rgba(194, 87, 26, .1); }
-:root:is([data-theme="pets"], [data-theme="hamster"]) .monitor-card { border-width: 2px; border-radius: 26px; backdrop-filter: none; /* blur is re-rendered on every animation frame */ box-shadow: 0 8px 24px rgba(150, 90, 30, .14); }
-:root:is([data-theme="pets"], [data-theme="hamster"]) .cards[data-density="tight"] .monitor-card { border-radius: 20px; }
-:root:is([data-theme="pets"], [data-theme="hamster"]) :is(.window, .resource-tile) { border-radius: 16px; }
-:root:is([data-theme="pets"], [data-theme="hamster"]) dialog { background: #fffaf2; border-radius: 24px; }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card[data-provider-card="codex"] { --accent: #e8913a; --accent-soft: rgba(232, 145, 58, .24); }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card[data-provider-card="claude"] { --accent: #c9804a; --accent-soft: rgba(201, 128, 74, .24); }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card[data-provider-card="copilot"] { --accent: #e5799a; --accent-soft: rgba(229, 121, 154, .24); }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card[data-provider-card="antigravity"] { --accent: #c99a2e; --accent-soft: rgba(201, 154, 46, .26); }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) button { border-radius: 999px; background: linear-gradient(180deg, #c9622a, #b5501c); color: #fff; box-shadow: 0 3px 10px rgba(181, 80, 28, .28); }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .ghost { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(120, 72, 24, .14); }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) :is(.brand-name span, .eyebrow) { color: #b5501c; }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .heading > span { background: rgba(194, 87, 26, .1); }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .monitor-card { border-width: 2px; border-radius: 26px; backdrop-filter: none; /* blur is re-rendered on every animation frame */ box-shadow: 0 8px 24px rgba(150, 90, 30, .14); }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) .cards[data-density="tight"] .monitor-card { border-radius: 20px; }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) :is(.window, .resource-tile) { border-radius: 16px; }
+:root:is([data-theme="pets"], [data-theme="hamster"], [data-theme="chase"]) dialog { background: #fffaf2; border-radius: 24px; }
 :root[data-theme="hamster"] { background: #f6f5dd; --bg: #f6f5dd; }
 :root[data-theme="hamster"] body {
   background:
@@ -190,4 +190,12 @@
     radial-gradient(circle at 96% 12%, rgba(255, 226, 150, .6), transparent 38%),
     radial-gradient(circle at 80% 100%, rgba(255, 210, 160, .45), transparent 42%),
     #f6f5dd;
+}
+:root[data-theme="chase"] { background: #ecfbf7; --bg: #ecfbf7; --surface-sunken: #f2fbfa; }
+:root[data-theme="chase"] body {
+  background:
+    url("assets/paws.svg") 0 0 / 200px,
+    radial-gradient(circle at 8% 0%, #c3efe9, transparent 46%),
+    radial-gradient(circle at 90% 100%, #ffe6c0, transparent 48%),
+    var(--bg);
 }

@@ -1,5 +1,6 @@
 use serde::Serialize;
 use std::{
+    collections::BTreeMap,
     io::Read,
     path::{Path, PathBuf},
     process::{Command, Stdio},
@@ -19,6 +20,13 @@ pub struct UsbFailure {
 pub struct SelectedDevice {
     pub serial: String,
     pub transport: &'static str,
+}
+
+#[derive(Debug, Serialize)]
+pub struct UsbDevice {
+    pub serial: String,
+    pub model: String,
+    pub status: &'static str,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -52,6 +60,19 @@ impl UsbFailure {
     }
 }
 
+pub fn list_devices(adb: &Path, timeout: Duration) -> Result<Vec<UsbDevice>, UsbFailure> {
+    validate_adb(adb, timeout)?;
+    Ok(parse_devices(&device_output(adb, timeout)?))
+}
+
+fn device_output(adb: &Path, timeout: Duration) -> Result<String, UsbFailure> {
+    let devices = run_adb(adb, &["devices", "-l"], timeout)?;
+    if !devices.success {
+        return Err(classify_adb_failure(&devices));
+    }
+    Ok(devices.stdout)
+}
+
 pub fn setup_reverse(
     adb: &Path,
     serial: &str,
@@ -60,11 +81,7 @@ pub fn setup_reverse(
     timeout: Duration,
 ) -> Result<(SelectedDevice, OwnedReverse), UsbFailure> {
     validate(adb, serial, device_port, host_port, timeout)?;
-    let devices = run_adb(adb, &["devices", "-l"], timeout)?;
-    if !devices.success {
-        return Err(classify_adb_failure(&devices));
-    }
-    let device = select_device(&devices.stdout, serial)?;
+    let device = select_device(&device_output(adb, timeout)?, serial)?;
     let remote = format!("tcp:{device_port}");
     let local = format!("tcp:{host_port}");
     let result = run_adb(
@@ -212,12 +229,7 @@ fn validate(
     host_port: u16,
     timeout: Duration,
 ) -> Result<(), UsbFailure> {
-    if !adb.is_absolute() {
-        return Err(UsbFailure::new(
-            "invalid_adb_path",
-            "ADB executable must use an absolute path",
-        ));
-    }
+    validate_adb(adb, timeout)?;
     if serial.is_empty() || serial.len() > 256 || serial.chars().any(char::is_whitespace) {
         return Err(UsbFailure::new(
             "invalid_serial",
@@ -230,6 +242,16 @@ fn validate(
             "host and device ports must be represented separately and be non-zero",
         ));
     }
+    Ok(())
+}
+
+fn validate_adb(adb: &Path, timeout: Duration) -> Result<(), UsbFailure> {
+    if !adb.is_absolute() {
+        return Err(UsbFailure::new(
+            "invalid_adb_path",
+            "ADB executable must use an absolute path",
+        ));
+    }
     if timeout.is_zero() || timeout > Duration::from_secs(60) {
         return Err(UsbFailure::new(
             "invalid_timeout",
@@ -239,24 +261,61 @@ fn validate(
     Ok(())
 }
 
-fn select_device(output: &str, selected: &str) -> Result<SelectedDevice, UsbFailure> {
-    let matching: Vec<_> = output
-        .lines()
-        .filter_map(|line| {
-            let mut fields = line.split_whitespace();
-            let serial = fields.next()?;
-            let state = fields.next()?;
-            (serial == selected).then(|| (state, fields.collect::<Vec<_>>()))
-        })
-        .collect();
-    if matching.len() != 1 {
-        return Err(UsbFailure::new(
-            "selected_device_missing",
-            "the explicitly selected serial is missing or duplicated",
-        ));
+fn device_rows(output: &str) -> impl Iterator<Item = (&str, &str, Vec<&str>)> {
+    output.lines().filter_map(|line| {
+        let mut fields = line.split_whitespace();
+        let serial = fields.next()?;
+        let state = fields.next()?;
+        if line.trim() == "List of devices attached" || serial == "*" {
+            return None;
+        }
+        Some((serial, state, fields.collect()))
+    })
+}
+
+const MISSING_DEVICE: UsbFailure = UsbFailure {
+    code: "selected_device_missing",
+    message: "the explicitly selected serial is missing or duplicated",
+};
+
+fn parse_devices(output: &str) -> Vec<UsbDevice> {
+    let mut devices = BTreeMap::<&str, UsbDevice>::new();
+    for (serial, state, details) in device_rows(output) {
+        let status = match check_device(serial, state, &details) {
+            Ok(_) => "device",
+            Err(failure) => failure.code,
+        };
+        let model = details
+            .iter()
+            .find_map(|s| s.strip_prefix("model:"))
+            .unwrap_or_default();
+        devices
+            .entry(serial)
+            .and_modify(|device| device.status = MISSING_DEVICE.code)
+            .or_insert(UsbDevice {
+                serial: serial.into(),
+                model: model.into(),
+                status,
+            });
     }
-    let (state, details) = &matching[0];
-    match *state {
+    devices.into_values().collect()
+}
+
+fn select_device(output: &str, selected: &str) -> Result<SelectedDevice, UsbFailure> {
+    let mut matching = device_rows(output).filter(|(serial, _, _)| *serial == selected);
+    let (_, state, details) = matching.next().ok_or(MISSING_DEVICE)?;
+    if matching.next().is_some() {
+        return Err(MISSING_DEVICE);
+    }
+    check_device(selected, state, &details)
+}
+
+fn check_device(
+    selected: &str,
+    state: &str,
+    details: &[&str],
+) -> Result<SelectedDevice, UsbFailure> {
+    match state {
         "unauthorized" => {
             return Err(UsbFailure::new(
                 "device_unauthorized",
@@ -287,8 +346,9 @@ fn select_device(output: &str, selected: &str) -> Result<SelectedDevice, UsbFail
     }
     // ADB's libusb backend intentionally omits the `usb:` location field from
     // `devices -l`. A non-network serial with a transport id is still a valid
-    // physical candidate; reject explicit IP transports only.
+    // physical candidate unless it has an IP address or wireless mDNS serial.
     let explicit_network = selected.contains(':')
+        || selected.contains("._adb-tls-connect._tcp")
         || details
             .iter()
             .any(|item| item.starts_with("ip:") || item.starts_with("tcp:"));
@@ -297,8 +357,8 @@ fn select_device(output: &str, selected: &str) -> Result<SelectedDevice, UsbFail
             .and_then(|id| id.parse::<u64>().ok())
             .is_some_and(|id| id > 0)
     });
-    if !details.iter().any(|item| item.starts_with("usb:"))
-        && (explicit_network || !has_transport_id)
+    if explicit_network
+        || (!details.iter().any(|item| item.starts_with("usb:")) && !has_transport_id)
     {
         return Err(UsbFailure::new(
             "non_usb_transport",
@@ -433,6 +493,33 @@ fn run_adb(adb: &Path, arguments: &[&str], timeout: Duration) -> Result<ProcessO
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn list_distinguishes_physical_devices_from_unavailable_transports() {
+        let output = "List of devices attached\r\n\
+            USB-1 device model:SM_N9750 transport_id:1\r\n\
+            USB-2 unauthorized transport_id:2\n\
+            USB-3 offline\n\
+            emulator-5554 device transport_id:3\n\
+            127.0.0.1:5555 device transport_id:4\n\
+            adb-phone-xyz._adb-tls-connect._tcp device transport_id:5\n\
+            DUP device usb:1\nDUP device usb:2\n";
+        let devices = parse_devices(output);
+        assert_eq!(devices.len(), 7);
+        let find = |id| devices.iter().find(|d| d.serial == id).unwrap();
+        assert_eq!(find("USB-1").model, "SM_N9750");
+        assert_eq!(find("USB-1").status, "device");
+        assert_eq!(find("USB-2").status, "device_unauthorized");
+        assert_eq!(find("USB-3").status, "device_offline");
+        assert_eq!(find("DUP").status, "selected_device_missing");
+        assert_eq!(find("emulator-5554").status, "emulator_rejected");
+        assert_eq!(find("127.0.0.1:5555").status, "non_usb_transport");
+        assert_eq!(
+            find("adb-phone-xyz._adb-tls-connect._tcp").status,
+            "non_usb_transport"
+        );
+        assert!(parse_devices("List of devices attached\n\n").is_empty());
+    }
     #[test]
     fn device_selection_requires_exact_authorized_physical_usb_serial() {
         let good = "List of devices attached\nUSB-1 device usb:1-2 model:Tablet transport_id:1\nemulator-5554 device model:sdk_phone transport_id:2\n";

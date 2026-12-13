@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="themes.css">
   <link rel="stylesheet" href="pets.css">
   <link rel="stylesheet" href="hamsters.css">
+  <link rel="stylesheet" href="chase.css">
   <link rel="stylesheet" href="lanes.css">
   <script src="theme.js"></script>
   <script src="layout.js" defer></script>
@@ -17,7 +18,9 @@
   <script src="forecast.js" defer></script>
   <script src="pets.js" defer></script>
   <script src="hamsters.js" defer></script>
+  <script src="chase.js" defer></script>
   <script src="lanes.js" defer></script>
+  <script src="desktop-lanes.js" defer></script>
   <script src="history.js" defer></script>
   <script src="app-updater.js" defer></script>
   <script src="dashboard.js" defer></script>
@@ -93,7 +96,7 @@
 
   <dialog id="app-settings-dialog">
     <div class="dialog-title"><div><p class="eyebrow">SYSTEM SETTINGS</p><h2>AgentMeter 設定</h2></div><button id="app-settings-close" class="icon-button" aria-label="關閉設定">×</button></div>
-    <section aria-labelledby="theme-title"><h3 id="theme-title">外觀主題</h3><label class="setting-field" for="theme-select"><span>配色</span><select id="theme-select"><option value="dark">深色科技（預設）</option><option value="light">明亮清爽</option><option value="aurora">AI 極光</option><option value="pets">可愛動物</option><option value="hamster">倉鼠樂園</option></select></label><p class="hint">可愛動物：貓貓狗狗依額度消耗速度奔跑，沒有消耗時休息。倉鼠樂園：消耗時在滾輪裡跑，沒有消耗時在外面散步、吃點心、休息或睡覺。浮動視窗同步套用。</p><label class="update-option"><input id="eco-motion" type="checkbox"><span>省電動畫<small>動物主題改用每秒 4 格的定格動畫，待機的動物靜止；大幅降低 CPU 與 GPU 用量。</small></span></label><div id="hamster-options" class="hamster-options" role="group" aria-label="更換倉鼠" hidden></div><p id="theme-status" class="hint" role="status"></p></section>
+    <section aria-labelledby="theme-title"><h3 id="theme-title">外觀主題</h3><label class="setting-field" for="theme-select"><span>配色</span><select id="theme-select"><option value="dark">深色科技（預設）</option><option value="light">明亮清爽</option><option value="aurora">AI 極光</option><option value="pets">可愛動物</option><option value="hamster">倉鼠樂園</option><option value="chase">貓抓老鼠</option></select></label><p class="hint">可愛動物：貓貓狗狗依額度消耗速度奔跑，沒有消耗時休息。倉鼠樂園：消耗時在滾輪裡跑，沒有消耗時在外面散步、吃點心、休息或睡覺。貓抓老鼠：偵測到額度消耗時，貓咪會追著老鼠跑，消耗越快就跑得越快。閒下來時，牠們會各自睡覺或吃點心。浮動視窗同步套用。</p><label class="update-option"><input id="eco-motion" type="checkbox"><span>省電動畫<small>動物主題改用每秒 4 格的定格動畫，待機的動物靜止；大幅降低 CPU 與 GPU 用量。</small></span></label><div id="hamster-options" class="hamster-options" role="group" aria-label="更換倉鼠" hidden></div><p id="theme-status" class="hint" role="status"></p></section>
     <section><h3>本機資源</h3><label class="update-option"><input id="resources-enabled" type="checkbox" checked><span>在主畫面顯示 CPU、記憶體、AgentMeter 自身用量與所有本機磁碟使用量<small>開啟時每 2 秒更新。</small></span></label><p id="resources-preference-status" class="hint" role="status"></p></section>
     <section><h3>AI Agent 監控</h3><p>在這裡逐一加入、移除或調整顯示順序；資料收集不受顯示選擇影響。</p><div id="desktop-monitor-options" class="monitor-options"></div><p id="desktop-monitor-count" class="hint" role="status"></p></section>
     <section class="hud-settings" aria-labelledby="hud-settings-title">
@@ -125,10 +128,61 @@
     </section>
   </dialog>
 
-  <dialog id="tablet-settings-dialog"><div class="dialog-title"><div><p class="eyebrow">TABLET / SECURE VIEW</p><h2>平板連線</h2></div><button id="tablet-settings-close" class="icon-button" aria-label="關閉平板設定">×</button></div><section class="tablet-control" aria-labelledby="tablet-title"><div class="connection-panel"><h3 id="tablet-title">連線狀態</h3><p id="tablet-status" role="status" aria-live="polite">讀取平板服務狀態…</p><p id="tablet-origin" class="hint">尚未啟動。</p><p id="tablet-usb-status" class="hint">USB 尚未設定。</p><output id="tablet-code" aria-live="polite">••••••••</output><p class="hint">配對碼只顯示在桌面，不會加入網址。</p></div><div class="tablet-actions"><div class="tablet-buttons"><button id="tablet-start">啟動服務</button><button id="tablet-stop" disabled>停止服務</button><button id="tablet-pair" disabled>產生配對碼</button><button id="tablet-clear" disabled>清除配對</button></div><div class="usb-fields"><label for="adb-path">ADB 完整路徑</label><input id="adb-path" placeholder="C:\…\platform-tools\adb.exe"><label for="device-serial">裝置 serial</label><input id="device-serial" autocomplete="off"><label for="device-port">裝置連接埠</label><input id="device-port" type="number" min="1" max="65535" value="8317"></div><div class="tablet-buttons"><button id="tablet-usb-connect" disabled>建立 USB</button><button id="tablet-usb-open" disabled>在平板開啟</button><button id="tablet-usb-recover" disabled>復原連線</button><button id="tablet-usb-disconnect" disabled>中斷 USB</button></div></div></section></dialog>
+  <dialog id="tablet-settings-dialog" aria-labelledby="tablet-title">
+    <div class="dialog-title">
+      <div><p class="eyebrow">ANDROID / USB</p><h2 id="tablet-title">平板連線</h2></div>
+      <button id="tablet-settings-close" class="icon-button" aria-label="關閉平板設定">×</button>
+    </div>
+    <div class="tablet-control">
+      <section class="tablet-actions">
+        <h3>1. 接上手機或平板</h3>
+        <p class="hint">在 Android「開發人員選項」開啟「USB 偵錯」。用可傳輸資料的 USB 線接上電腦，解鎖裝置，在信任的電腦上才按「允許」。</p>
+        <h3>2. 選擇裝置並連線</h3>
+        <div class="setting-field usb-picker">
+          <select id="usb-device" aria-label="實體 USB 裝置" aria-describedby="usb-detection" disabled></select>
+          <button id="usb-rescan" class="ghost">重新偵測裝置</button>
+        </div>
+        <p id="usb-detection" class="hint" role="status"></p>
+        <details id="usb-advanced">
+          <summary>手動設定 ADB、裝置序號與連接埠</summary>
+          <div class="usb-fields">
+            <label for="adb-path">ADB 完整路徑</label><input id="adb-path" placeholder="C:\platform-tools\adb.exe">
+            <label for="device-serial">裝置序號（serial）</label><input id="device-serial" autocomplete="off">
+            <label for="device-port">裝置連接埠</label><input id="device-port" type="number" min="1" max="65535" value="8317">
+          </div>
+        </details>
+        <button id="tablet-usb-connect" disabled>啟動服務並建立 USB 連線</button>
+        <p id="tablet-usb-status" class="hint" role="status">USB 尚未連線。</p>
+      </section>
+      <section class="connection-panel">
+        <h3>3. 在平板開啟網頁</h3>
+        <p class="hint">先按「在平板開啟」。若網頁要求配對，再按「產生配對碼」，於 2 分鐘內在網頁輸入下方 8 位數字。</p>
+        <div class="tablet-buttons">
+          <button id="tablet-usb-open" disabled>在平板開啟</button>
+          <button id="tablet-pair" class="ghost" disabled>產生配對碼</button>
+        </div>
+        <output id="tablet-code" aria-label="平板配對碼" aria-live="polite">••••••••</output>
+        <p id="pair-safety-note" class="hint">請勿將含配對碼的畫面截圖或分享。</p>
+        <h3>連線狀態</h3>
+        <p id="tablet-status" class="hint" role="status">讀取平板服務狀態…</p>
+        <div class="tablet-buttons">
+          <button id="tablet-usb-recover" class="ghost" disabled>復原連線</button>
+          <button id="tablet-usb-disconnect" class="ghost" disabled>中斷 USB</button>
+        </div>
+        <details>
+          <summary>管理服務與配對</summary>
+          <p id="tablet-origin" class="hint">尚未啟動。</p>
+          <div class="tablet-buttons">
+            <button id="tablet-start" class="ghost">啟動服務</button>
+            <button id="tablet-stop" class="ghost" disabled>停止服務</button>
+            <button id="tablet-clear" class="ghost" disabled>清除配對</button>
+          </div>
+        </details>
+      </section>
+    </div>
+  </dialog>
 
   <dialog id="desktop-guide-dialog"><div class="dialog-title"><h2 id="desktop-guide-title">安裝步驟</h2><button id="desktop-guide-close" class="icon-button" aria-label="關閉安裝教學">×</button></div><ol id="desktop-guide-steps" class="guide-steps"></ol><a id="desktop-guide-link" class="official-link" target="_blank" rel="noopener noreferrer">開啟官方安裝說明</a></dialog>
   <nav id="desktop-options-pager" class="pager" aria-label="桌面監控選項分頁" hidden><button id="desktop-options-prev" class="ghost">上一組</button><span id="desktop-options-page">1 / 1</span><button id="desktop-options-next" class="ghost">下一組</button></nav>
-  <p id="pair-safety-note" class="hint" hidden>請勿將含配對碼的畫面截圖或分享。</p>
 </body>
 </html>

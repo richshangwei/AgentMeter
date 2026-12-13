@@ -3,6 +3,16 @@ const labels = {available:'可讀取',not_installed:'未找到 Codex',needs_logi
 const time = value => value == null ? '尚無資料' : new Date(Number(value)).toLocaleString('zh-TW');
 let pairCodeTimer;
 let tabletRunning = false;
+let usbConfigured = false;
+let usbBusy = false;
+function updateUsbControls() {
+  const locked = usbConfigured || usbBusy;
+  for (const id of ['adb-path', 'device-serial', 'device-port', 'usb-rescan', 'tablet-usb-connect']) {
+    get(id).disabled = locked;
+  }
+  get('usb-device').disabled = locked || !get('usb-device').children.length;
+  get('tablet-usb-connect').textContent = tabletRunning ? '建立 USB 連線' : '啟動服務並建立 USB 連線';
+}
 function clearPairCode() {
   clearTimeout(pairCodeTimer);
   pairCodeTimer = undefined;
@@ -12,26 +22,29 @@ function renderTablet(status) {
   const running = status.running === true;
   tabletRunning = running;
   const usb = running ? status.usb : null;
+  usbConfigured = !!usb;
   const mapping = usb?.mapping?.state || 'not_configured';
   const authenticated = status.transport?.authenticated_session_established === true;
   get('tablet-status').textContent = running
     ? `服務已啟動 · 同步桌面收集資料 · ${authenticated ? '已有認證平板活動' : '尚未觀察到認證平板活動'}`
     : '服務未啟動';
-  get('tablet-origin').textContent = running
-    ? `本機端點：${status.origin}；需另行建立選定裝置的 ADB reverse。`
-    : '尚未啟動。啟動服務不會自動建立 ADB mapping。';
-  get('tablet-usb-status').textContent = usb
-    ? `USB serial：${usb.selected_serial} · device ${usb.device_port} → host ${usb.host_port} · mapping ${mapping} · browser ${usb.browser_launch_requested ? '已要求開啟' : '未要求'} · authenticated ${authenticated ? 'online' : 'not observed'}`
-    : 'USB 尚未設定；瀏覽器啟動與已認證在線狀態會分開顯示。';
+  get('tablet-origin').textContent = running ? `電腦端網址：${status.origin}` : '尚未啟動。';
+  let message = 'USB 尚未連線。';
+  if (usb) {
+    message = mapping === 'owned'
+      ? `已連接 ${usb.selected_serial}。${usb.browser_launch_requested ? '已要求開啟網頁。' : '請繼續第 3 步。'}`
+      : mapping === 'changed' ? 'USB 連接埠已被其他程式使用。請中斷 USB，再換一個連接埠。'
+      : '裝置連線中斷。請重新接線、允許 USB 偵錯，再按「復原連線」。';
+  }
+  get('tablet-usb-status').textContent = message;
   get('tablet-start').disabled = running;
   get('tablet-stop').disabled = !running;
   get('tablet-pair').disabled = !running;
   get('tablet-clear').disabled = !running;
-  get('tablet-usb-connect').disabled = !running || !!usb;
+  updateUsbControls();
   get('tablet-usb-open').disabled = !usb || mapping !== 'owned';
   get('tablet-usb-recover').disabled = !usb || mapping === 'changed';
   get('tablet-usb-disconnect').disabled = !usb;
-  for (const id of ['adb-path','device-serial','device-port']) get(id).disabled = !running || !!usb;
   if (!running) clearPairCode();
 }
 function renderTabletActivity(status) {
@@ -54,11 +67,13 @@ async function pollTabletActivity() {
   try { renderTabletActivity(await tabletCommand('tablet_activity')); }
   catch { get('tablet-status').textContent = '平板活動狀態暫時無法讀取。'; }
 }
-get('tablet-start').addEventListener('click', async () => {
+async function startTablet() {
   get('tablet-start').disabled = true;
   try { renderTablet(await tabletCommand('tablet_start')); }
   catch { get('tablet-status').textContent = '平板服務啟動失敗；請確認本機資料目錄與連接埠。'; }
-});
+  finally { get('tablet-start').disabled = tabletRunning; }
+}
+get('tablet-start').addEventListener('click', startTablet);
 get('tablet-stop').addEventListener('click', async () => {
   get('tablet-stop').disabled = true;
   try { renderTablet(await tabletCommand('tablet_stop')); }
@@ -84,23 +99,88 @@ get('tablet-clear').addEventListener('click', async () => {
   } catch { get('tablet-status').textContent = '配對撤銷未能安全寫入；授權服務已停止，請完整退出後檢查資料目錄。'; }
   finally { get('tablet-clear').disabled = false; }
 });
+const usbLabels = {
+  device: '可連線',
+  device_unauthorized: '待授權',
+  device_offline: '離線',
+  emulator_rejected: '模擬器',
+  non_usb_transport: '非 USB 連線'
+};
+function adbInput() {
+  return get('adb-path').value.trim().replace(/^"(.*)"$/, '$1');
+}
+function showUsbDevices(devices) {
+  const picker = get('usb-device');
+  const available = devices.filter(device => device.status === 'device');
+  const prompt = document.createElement('option');
+  prompt.textContent = available.length ? '請選擇裝置' : '沒有可用的 USB 裝置';
+  prompt.value = '';
+  picker.replaceChildren(prompt);
+  for (const {serial, model, status} of devices) {
+    const option = document.createElement('option');
+    option.disabled = status !== 'device';
+    option.value = serial;
+    option.textContent = [model, serial, usbLabels[status] || '無法使用'].filter(Boolean).join(' · ');
+    picker.append(option);
+  }
+  picker.value = available.length === 1 ? available[0].serial : '';
+  get('device-serial').value = picker.value;
+  get('usb-detection').textContent = available.length
+    ? (available.length === 1 ? '已選擇唯一可用的實體裝置。' : '偵測到多台裝置，請選擇要連線的手機或平板。')
+    : devices.some(device => device.status === 'device_unauthorized')
+      ? '請在裝置上允許 USB 偵錯，再按「重新偵測裝置」。'
+      : '請檢查傳輸線並重新偵測。離線、無線裝置和模擬器無法連線。';
+}
+async function detectUsbDevices() {
+  if (usbConfigured || usbBusy) return;
+  usbBusy = true;
+  updateUsbControls();
+  get('usb-detection').textContent = '正在偵測 USB 裝置…';
+  try {
+    const result = await tabletCommand('tablet_usb_devices', {adbPath: adbInput()});
+    get('adb-path').value = result.adbPath;
+    showUsbDevices(result.devices);
+  } catch (error) {
+    showUsbDevices([]);
+    get('usb-advanced').open = true;
+    get('usb-detection').textContent = String(error).includes('adb_not_found')
+      ? '找不到 ADB。請安裝 Android SDK Platform-Tools，填入 adb.exe 完整路徑，再重新偵測。'
+      : '偵測失敗。請確認 adb.exe 路徑與 USB 偵錯授權，再重新偵測。';
+  } finally {
+    usbBusy = false;
+    updateUsbControls();
+  }
+}
+get('usb-rescan').addEventListener('click', detectUsbDevices);
+get('usb-device').addEventListener('change', () => {
+  get('device-serial').value = get('usb-device').value;
+});
+get('device-serial').addEventListener('input', () => {
+  get('usb-device').value = '';
+  get('usb-detection').textContent = '使用手動輸入的裝置序號。';
+});
 get('tablet-usb-connect').addEventListener('click', async () => {
-  const adbPath = get('adb-path').value.trim();
+  const adbPath = adbInput();
   const serial = get('device-serial').value.trim();
   const devicePort = Number(get('device-port').value);
   if (!adbPath || !serial || !Number.isInteger(devicePort) || devicePort < 1 || devicePort > 65535) {
-    get('tablet-usb-status').textContent = '請輸入 ADB 完整路徑、明確 serial 與有效 device port。';
+    get('tablet-usb-status').textContent = !serial ? '請選擇裝置，或在手動設定中輸入裝置序號。' : '請在手動設定中確認 ADB 完整路徑和連接埠（1–65535）。';
     return;
   }
-  get('tablet-usb-connect').disabled = true;
-  try { renderTablet(await tabletCommand('tablet_usb_connect', {adbPath, serial, devicePort})); }
+  usbBusy = true;
+  updateUsbControls();
+  try {
+    if (!tabletRunning) await startTablet();
+    if (!tabletRunning || usbConfigured) return;
+    renderTablet(await tabletCommand('tablet_usb_connect', {adbPath, serial, devicePort}));
+  }
   catch (error) {
     const detail = String(error);
     get('tablet-usb-status').textContent = detail.includes('non_usb_transport')
-      ? 'ADB 未回報可用的實體 USB transport。請關閉平板「無線偵錯」、確認 USB 線可傳資料並重新接受 USB 偵錯授權，再執行 adb kill-server、adb start-server 後重試。'
-      : `USB mapping 失敗：${detail}`;
+      ? '請關閉「無線偵錯」，接上 USB 傳輸線並允許 USB 偵錯後重新偵測。'
+      : `USB 連線失敗，請重新偵測裝置。${detail}`;
   }
-  finally { if (!get('device-serial').disabled) get('tablet-usb-connect').disabled = false; }
+  finally { usbBusy = false; updateUsbControls(); }
 });
 get('tablet-usb-open').addEventListener('click', async () => {
   get('tablet-usb-open').disabled = true;
@@ -528,7 +608,11 @@ get('desktop-next').addEventListener('click',()=>{desktopPage++;applyDesktopLayo
 get('desktop-options-prev').addEventListener('click',()=>{desktopOptionPage--;desktopOptionsSignature='';renderDesktopOptions();});
 get('desktop-options-next').addEventListener('click',()=>{desktopOptionPage++;desktopOptionsSignature='';renderDesktopOptions();});
 get('desktop-guide-close').addEventListener('click',()=>get('desktop-guide-dialog').close());
-get('tablet-settings-open').addEventListener('click',()=>{const note=get('pair-safety-note');note.hidden=false;get('tablet-settings-dialog').append(note);get('tablet-settings-dialog').showModal();});
+get('tablet-settings-open').addEventListener('click', async () => {
+  get('tablet-settings-dialog').showModal();
+  await restoreTabletStatus();
+  await detectUsbDevices();
+});
 get('tablet-settings-close').addEventListener('click',()=>get('tablet-settings-dialog').close());
 if(get('desktop-monitor-options').parentElement)get('desktop-monitor-options').parentElement.append(get('desktop-options-pager'));
 loadDesktopSelection();loadHudPreference();renderDesktopOptions();applyDesktopLayout();applyHudPreference();

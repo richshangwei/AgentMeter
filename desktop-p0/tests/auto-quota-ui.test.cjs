@@ -25,6 +25,65 @@ function harness(saved={}) {
   return {context,element,calls,storage};
 }
 const text = e => e.textContent+e.children.map(text).join(' ');
+function tabletHarness(devices) {
+  const h = harness();
+  const {element, context, calls} = h;
+  element('tablet-settings-dialog').showModal = () => {};
+  element('device-port').value = '8317';
+  context.window.__TAURI__.core.invoke = async (command, args) => {
+    calls.push({command, args});
+    if (command === 'tablet_usb_devices') return {adbPath:'C:/platform-tools/adb.exe', devices};
+    if (command === 'tablet_status') return {running:false};
+    if (command === 'tablet_usb_connect') return {running:true, usb:{selected_serial:args.serial, mapping:{state:'owned'}}};
+    return {running:true};
+  };
+  return h;
+}
+test('opening tablet settings selects only the physical device and starts service on connect, never on scan', async () => {
+  const {context, element, calls} = tabletHarness([
+    {serial:'emulator-5554', status:'emulator_rejected'},
+    {serial:'USB1', model:'Tablet', status:'device'},
+    {serial:'localhost:5555', status:'non_usb_transport'}
+  ]);
+  await element('tablet-settings-open').handlers.click();
+  assert.ok(!calls.some(c => c.command === 'tablet_start'));
+  assert.equal(element('adb-path').value, 'C:/platform-tools/adb.exe');
+  assert.equal(element('device-serial').value, 'USB1');
+  assert.equal(element('usb-device').children[1].disabled, true);
+  assert.equal(element('usb-device').children[3].disabled, true);
+  assert.match(text(element('usb-device')), /Tablet · USB1/);
+  assert.equal(element('tablet-usb-connect').disabled, false);
+  await element('tablet-usb-connect').handlers.click();
+  assert.deepEqual(calls.slice(-2).map(c => c.command), ['tablet_start', 'tablet_usb_connect']);
+  assert.deepEqual({...calls.at(-1).args}, {adbPath:'C:/platform-tools/adb.exe', serial:'USB1', devicePort:8317});
+  assert.equal(element('tablet-usb-open').disabled, false);
+  assert.equal(element('usb-rescan').disabled, true);
+  await context.pollTabletActivity();
+  assert.equal(calls.at(-1).command, 'tablet_activity');
+  assert.equal(calls.filter(c => c.command === 'tablet_usb_devices').length, 1);
+});
+test('USB rescan clears stale devices and requires an explicit choice among multiple tablets', async () => {
+  const devices = [{serial:'USB1', status:'device_unauthorized'}];
+  const {element, calls} = tabletHarness(devices);
+  await element('tablet-settings-open').handlers.click();
+  assert.match(text(element('usb-detection')), /允許 USB 偵錯/);
+  devices[0].status = 'device';
+  devices.push({serial:'USB2', status:'device'});
+  await element('usb-rescan').handlers.click();
+  await element('tablet-usb-connect').handlers.click();
+  assert.ok(!calls.some(c => c.command === 'tablet_start'));
+  element('usb-device').value = 'USB2';
+  element('usb-device').handlers.change();
+  assert.equal(element('device-serial').value, 'USB2');
+  devices.length = 0;
+  await element('usb-rescan').handlers.click();
+  assert.equal(element('device-serial').value, '');
+  element('adb-path').value = ' "D:/custom adb/adb.exe" ';
+  element('device-serial').value = 'manual';
+  element('device-serial').handlers.input();
+  await element('tablet-usb-connect').handlers.click();
+  assert.deepEqual({...calls.at(-1).args}, {adbPath:'D:/custom adb/adb.exe', serial:'manual', devicePort:8317});
+});
 test('settings expose only backend-approved quota refresh intervals',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../ui/index.html'),'utf8');
   assert.match(html,/id="quota-refresh-interval"/);

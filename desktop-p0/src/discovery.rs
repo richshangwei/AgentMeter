@@ -64,8 +64,19 @@ pub fn adb() -> Option<PathBuf> {
             ("LOCALAPPDATA", "Android/Sdk/platform-tools/adb.exe"),
             ("ANDROID_HOME", "platform-tools/adb.exe"),
             ("ANDROID_SDK_ROOT", "platform-tools/adb.exe"),
+            ("USERPROFILE", "scoop/shims/adb.exe"),
+            ("USERPROFILE", "platform-tools/adb.exe"),
         ],
     )
+    .or_else(|| first_existing([PathBuf::from(r"C:\platform-tools\adb.exe")]))
+}
+
+pub fn resolve_adb(input: &str) -> Result<PathBuf, String> {
+    let path = input.trim().trim_matches('"').trim();
+    if path.is_empty() {
+        return adb().ok_or_else(|| "adb_not_found: 找不到 ADB，請指定 adb.exe 完整路徑".into());
+    }
+    Ok(PathBuf::from(path))
 }
 
 fn locate(name: &str, known: &[(&str, &str)]) -> Option<PathBuf> {
@@ -122,6 +133,13 @@ pub fn claude_shell() -> Option<agentmeter_p0::claude_setup::DisplayShell> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn adb_accepts_windows_copy_as_path() {
+        assert_eq!(
+            resolve_adb("  \"C:\\Android SDK\\adb.exe\" ").unwrap(),
+            PathBuf::from(r"C:\Android SDK\adb.exe")
+        );
+    }
     #[test]
     fn discovery_skips_missing_files_and_directories() {
         let root =

@@ -1,0 +1,47 @@
+.chase, .chase-snack { display: none; }
+:root[data-theme="chase"] .lane-runner { display: none; }
+:root[data-theme="chase"] .run-lane .lane-track {
+  background:
+    radial-gradient(ellipse 6px 2px at 14px 88%, #dda86b 70%, transparent 80%) 0 0 / 40px 100%,
+    linear-gradient(#cff4ee, #e7faf3 72%, #f4d4a6 72%);
+}
+:root[data-theme="chase"] .chase {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+}
+.chase-pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: min(100%, calc(2.6 * var(--pet-size)));
+}
+.chase .pet[data-kind="cat"] { width: min(57%, var(--pet-size)); }
+.chase .pet[data-kind="mouse"] { width: min(40%, calc(.7 * var(--pet-size))); }
+.chase[data-act="rest"] [data-kind="mouse"] { transform: scaleX(-1); }
+.chase[data-act="run"] .chase-pair { width: min(100%, calc(1.85 * var(--pet-size))); }
+.chase [data-mood="eat"] .chase-snack { display: inline; }
+.chase [data-mood="eat"] .pet-head { transform: translateY(6px); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-eco="true"], [data-idle="true"]) .chase[data-act="run"] .chase-pair {
+    animation: chase-lap var(--lap) linear infinite;
+  }
+  .chase [data-mood="eat"] .pet-head { animation: chase-nibble 1.4s steps(4) infinite; }
+  :root[data-eco="true"] .chase[data-act="run"] .chase-pair {
+    transform: translateX(calc((100cqw - 100%) * (var(--frame, 0) / 7 - .5)));
+  }
+}
+/* Reverse at each edge so the cat always follows the mouse, even on narrow cards. */
+@keyframes chase-lap {
+  0% { transform: translateX(calc(50% - 50cqw)); }
+  49.99% { transform: translateX(calc(50cqw - 50%)); }
+  50% { transform: translateX(calc(50cqw - 50%)) scaleX(-1); }
+  100% { transform: translateX(calc(50% - 50cqw)) scaleX(-1); }
+}
+@keyframes chase-nibble {
+  0%, 50%, 100% { transform: translateY(4px); }
+  25%, 75% { transform: translateY(10px); }
+}

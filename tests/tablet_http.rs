@@ -322,7 +322,27 @@ fn explicit_port_is_reused_after_restart_and_conflicts_never_fall_back() {
 #[test]
 fn public_client_has_no_secrets_and_browser_post_keeps_authorization_boundary() {
     let server = TabletServer::start(ServerConfig::for_tests()).unwrap();
-    for route in ["/", "/client.js", "/protocol.js", "/recovery.js"] {
+    for route in [
+        "/",
+        "/client.js",
+        "/protocol.js",
+        "/recovery.js",
+        "/view.js",
+        "/appearance.css",
+        "/theme.js",
+        "/forecast.js",
+        "/pets.js",
+        "/hamsters.js",
+        "/chase.js",
+        "/lanes.js",
+        "/themes.css",
+        "/pets.css",
+        "/hamsters.css",
+        "/chase.css",
+        "/lanes.css",
+        "/assets/paws.svg",
+        "/assets/seeds.svg",
+    ] {
         let page = http(&server, "GET", route, &[], "");
         assert_eq!(status(&page), 200);
         assert_eq!(header(&page, "Cache-Control").as_deref(), Some("no-store"));

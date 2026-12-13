@@ -84,7 +84,10 @@ function petFace(kind, c) {
   ];
 }
 function createPet(provider) {
-  const kind = petKindFor(provider), c = petKinds[kind];
+  return createPetKind(petKindFor(provider));
+}
+function createPetKind(kind) {
+  const c = petKinds[kind];
   const chubby = kind === 'hamster' ? 1.6 : 0;
   const collar = kind === 'dog' ? [petStroke('M37 27.4 Q40.6 31.4 45 30.6', '#e4572e', 2.4), petEllipse(42.6, 32.2, 1.7, 1.7, '#ffd24a')] : [];
   const zzz = [['M6 4', 64, 8, 4], ['', 69, 2, 5]].map(([, x, y, size], i) => petStroke(`M${x - 4} ${y} h${size} l-${size} ${size} h${size}`, '#8d7bd0', 1.5, { class: 'pet-z pet-z' + i }));
@@ -122,7 +125,7 @@ function ecoTick() {
   const root = document.documentElement;
   if (root.dataset.eco !== 'true' || root.dataset.idle === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   ecoFrame = (ecoFrame + 1) % 8;
-  for (const node of document.querySelectorAll('.habitat[data-act="run"], .pet[data-mood="run"], .run-lane[data-mood="run"]')) {
+  for (const node of document.querySelectorAll('.habitat[data-act="run"], .pet[data-mood="run"], .run-lane[data-mood="run"], .chase[data-act="run"]')) {
     node.dataset.pose = String(ecoFrame % 2);
     node.style.setProperty('--frame', String(ecoFrame));
   }

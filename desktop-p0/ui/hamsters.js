@@ -145,20 +145,20 @@ function updateHabitat(habitat, provider, activity, remaining, stride) {
     if (habitat.style.getPropertyValue(name) !== value) habitat.style.setProperty(name, value);
 }
 
-function renderHamsterOptions() {
+function renderHamsterOptions(providers = desktopAvailable, nameFor = desktopProviderName) {
   const host = document.getElementById('hamster-options');
   if (!host) return;
   host.hidden = document.documentElement.dataset.theme !== 'hamster';
   if (host.hidden) return;
-  host.replaceChildren(...desktopAvailable.map(provider => {
+  host.replaceChildren(...providers.map(provider => {
     const row = document.createElement('label');
     row.className = 'hamster-option';
     const preview = document.createElement('span');
     preview.className = 'hamster-preview';
     const name = document.createElement('span');
-    name.textContent = desktopProviderName(provider);
+    name.textContent = nameFor(provider);
     const select = document.createElement('select');
-    select.setAttribute('aria-label', desktopProviderName(provider) + ' 的倉鼠品種');
+    select.setAttribute('aria-label', nameFor(provider) + ' 的倉鼠品種');
     select.append(...Object.entries(hamsterBreeds).map(([id, breed]) => {
       const option = document.createElement('option');
       option.value = id;

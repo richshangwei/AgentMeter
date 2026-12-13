@@ -307,7 +307,12 @@ dialog p { font-size: 11px; color: var(--muted); }
 #update-preference-warning { color: var(--warning); }
 #app-settings { position: relative; }
 #app-settings.update-available::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); }
-.tablet-control { display: grid; grid-template-columns: minmax(210px, .8fr) minmax(350px, 1.2fr); gap: 18px; }
+.tablet-control { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; }
+.tablet-control .hint { font-size: 13px; line-height: 1.55; margin-block: 8px; }
+.tablet-control h3:not(:first-child) { margin-top: 20px; }
+.tablet-control summary { font-size: 13px; cursor: pointer; padding-block: 12px; }
+.tablet-control .usb-picker { gap: 8px; flex-wrap: wrap; }
+.tablet-control .usb-picker select { min-width: 0; flex: 1 1 180px; max-width: 100%; }
 .connection-panel { padding: 15px; border: 1px solid rgba(79, 176, 224, .28); border-radius: 16px; background: rgba(3, 23, 42, .62); }
 .tablet-control output { display: block; font: 800 27px ui-monospace, Consolas, monospace; letter-spacing: 6px; color: var(--mint); margin: 10px 0; }
 .usb-fields { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px 10px; align-items: center; margin: 12px 0; }

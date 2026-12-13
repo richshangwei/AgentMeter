@@ -52,6 +52,10 @@ impl LiveDashboard {
                         let mut window = json!({});
                         for key in [
                             "bucket_key",
+                            "limit_id",
+                            "limit_name",
+                            "window",
+                            "window_duration_mins",
                             "label",
                             "remaining_percent",
                             "used_percent",
@@ -100,11 +104,15 @@ mod tests {
         let initial = store.snapshot();
         assert_eq!(initial.1.len(), PROVIDERS.len());
         assert!(initial.1.iter().all(|p| p["quota_windows"] == json!([])));
-        let value = json!({"quota_windows":[{"remaining_percent":42,"unit":"percent","secret":"PRIVATE"}],"token":"PRIVATE","path":"PRIVATE"});
+        let value = json!({"quota_windows":[{"window_duration_mins":300,"remaining_percent":42,"unit":"percent","secret":"PRIVATE"}],"token":"PRIVATE","path":"PRIVATE"});
         store.publish("codex", &value).unwrap();
         let changed = store.snapshot();
         assert!(changed.0 > initial.0);
         assert_eq!(changed.1[0]["quota_windows"][0]["remaining_percent"], 42);
+        assert_eq!(
+            changed.1[0]["quota_windows"][0]["window_duration_mins"],
+            300
+        );
         assert!(
             !serde_json::to_string(&changed.1)
                 .unwrap()

@@ -7,6 +7,19 @@ const path = require('node:path');
 const context = vm.createContext({URL});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../tablet-ui/view.js'),'utf8'), context);
 
+test('tablet exposes the desktop themes and loads their shared renderers in order', () => {
+  const page = dir => fs.readFileSync(path.join(__dirname, '..', dir, 'index.html'), 'utf8');
+  const themes = html => Array.from(html.match(/<select id="theme-select">([\s\S]*?)<\/select>/)[1]
+    .matchAll(/<option value="([^"]+)"/g), match => match[1]);
+  const tablet = page('tablet-ui');
+  assert.deepEqual(themes(tablet), themes(page('desktop-p0/ui')));
+  for (const id of ['eco-motion','hamster-options','theme-status']) assert.ok(tablet.includes('id="'+id+'"'));
+  const scripts = Array.from(tablet.matchAll(/<script src="([^"]+)"/g), match => match[1]);
+  const shared = ['theme.js','forecast.js','pets.js','hamsters.js','chase.js','lanes.js','client.js'];
+  assert.deepEqual(scripts.filter(name => shared.includes(name)), shared);
+  assert.ok(!scripts.includes('desktop-lanes.js'));
+});
+
 test('tablet dashboard has no add tile and routes monitor management through settings',()=>{
   const client=fs.readFileSync(path.join(__dirname,'../tablet-ui/client.js'),'utf8');
   assert.doesNotMatch(client,/className='card add-card'|空白新增格/);

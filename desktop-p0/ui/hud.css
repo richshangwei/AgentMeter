@@ -26,14 +26,18 @@ li[data-level="danger"] .hud-eta{color:#ff9db8}
 :root[data-theme="hamster"] .hud-pet{display:block;width:54px}
 :root[data-theme="hamster"] .hud-pet .pet{display:none}
 :root[data-theme="hamster"] .hud-pet .habitat{--wheel:25px;--ham:23px;--runner:17px;--floor:1px;display:block;height:27px}
-:root:is([data-theme="pets"],[data-theme="hamster"]){color-scheme:light}
-:root:is([data-theme="pets"],[data-theme="hamster"]) main{border-color:#f3b27a;background:rgb(255 246 232 / var(--surface-alpha));box-shadow:0 6px 18px rgba(120,72,24,.22),inset 0 1px rgba(255,255,255,.8)}
-:root:is([data-theme="pets"],[data-theme="hamster"]) main:hover{background:rgb(255 246 232 / 1)}
-:root:is([data-theme="pets"],[data-theme="hamster"]) li{border-bottom-color:rgba(180,116,56,.22)}
-:root:is([data-theme="pets"],[data-theme="hamster"]) .hud-name{color:#4a3018}
-:root:is([data-theme="pets"],[data-theme="hamster"]) .hud-value{color:#4a3018;text-shadow:none}
-:root:is([data-theme="pets"],[data-theme="hamster"]) .hud-eta{color:#6f5233}
-:root:is([data-theme="pets"],[data-theme="hamster"]) li[data-level="warning"] .hud-eta{color:#9a4a00}
-:root:is([data-theme="pets"],[data-theme="hamster"]) li[data-level="danger"] .hud-eta{color:#b3203f}
+:root:is([data-theme="pets"],[data-theme="hamster"], [data-theme="chase"]){color-scheme:light}
+:root:is([data-theme="pets"],[data-theme="hamster"], [data-theme="chase"]) main{border-color:#f3b27a;background:rgb(255 246 232 / var(--surface-alpha));box-shadow:0 6px 18px rgba(120,72,24,.22),inset 0 1px rgba(255,255,255,.8)}
+:root:is([data-theme="pets"],[data-theme="hamster"], [data-theme="chase"]) main:hover{background:rgb(255 246 232 / 1)}
+:root:is([data-theme="pets"],[data-theme="hamster"], [data-theme="chase"]) li{border-bottom-color:rgba(180,116,56,.22)}
+:root:is([data-theme="pets"],[data-theme="hamster"], [data-theme="chase"]) .hud-name{color:#4a3018}
+:root:is([data-theme="pets"],[data-theme="hamster"], [data-theme="chase"]) .hud-value{color:#4a3018;text-shadow:none}
+:root:is([data-theme="pets"],[data-theme="hamster"], [data-theme="chase"]) .hud-eta{color:#6f5233}
+:root:is([data-theme="pets"],[data-theme="hamster"], [data-theme="chase"]) li[data-level="warning"] .hud-eta{color:#9a4a00}
+:root:is([data-theme="pets"],[data-theme="hamster"], [data-theme="chase"]) li[data-level="danger"] .hud-eta{color:#b3203f}
 :root[data-theme="hamster"] main{border-color:#a9bd6a;background:rgb(249 248 228 / var(--surface-alpha))}
 :root[data-theme="hamster"] main:hover{background:rgb(249 248 228 / 1)}
+:root[data-theme="chase"] main{border-color:#83cfc9;background:rgb(236 251 247 / var(--surface-alpha))}
+:root[data-theme="chase"] main:hover{background:rgb(236 251 247 / 1)}
+:root[data-theme="chase"] .hud-pet{display:block;width:60px;height:27px;--pet-size:35px}
+:root[data-theme="chase"] .hud-pet > .pet{display:none}

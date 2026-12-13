@@ -2,6 +2,18 @@
 
 AgentMeter is a Windows desktop and paired-tablet quota monitor. The default desktop workflow uses live collection paths rather than asking users for report paths or Billing configuration. Clean-VM installation, public release readiness and physical-tablet validation remain separate gates.
 
+## Android 手機與平板快速連線
+
+1. **接線**。在 Android「開發人員選項」開啟「USB 偵錯」，用可傳輸資料的 USB 線連接電腦。解鎖手機，只在信任的電腦上允許偵錯。
+2. **連線**。在桌面按「平板連線」。只有一台可用的實體裝置時會自動選好。確認型號後，按「啟動服務並建立 USB 連線」。服務已啟動時按「建立 USB 連線」即可。
+3. **開啟**。按「在平板開啟」。若網頁要求配對，回到桌面按「產生配對碼」，在兩分鐘內於手機輸入 8 位數字，按「安全配對」。請勿分享配對碼或截圖。
+
+**下次使用**，接線後從「平板連線」繼續。若顯示已連接，直接按「在平板開啟」。同一瀏覽器與網址可恢復配對。拔線後若顯示中斷，重新接線並按「復原連線」。
+
+**找不到手機**，先解鎖並允許偵錯，再按「重新偵測裝置」。模擬器和無線裝置無法使用。若提示找不到 ADB，請安裝 Android SDK Platform-Tools，或展開「手動設定」貼入 adb.exe 完整路徑，例如 `C:\platform-tools\adb.exe`，再重新偵測。
+
+**更換畫面**，更新桌面程式後重新載入手機網頁，在「設定 → 外觀主題」選「貓抓老鼠」。桌面與浮動視窗共用設定，手機可單獨選擇主題、倉鼠品種及省電動畫。各裝置根據收到的額度紀錄推估消耗，第一次開啟時需等待後續更新。偵測到消耗後貓咪會追老鼠，閒置時各自睡覺或吃點心。
+
 ## Current desktop workflow
 
 See [the implemented automatic-quota desktop and release evidence](docs/evidence/automatic-quota-desktop-2026-09-10.md) for the current build and verified scope.
@@ -14,7 +26,7 @@ Open AgentMeter after signing in to the official tools. It discovers them automa
 - Antigravity: bundled official CLI 1.5.22 queries `/usage` for the Gemini and Claude/GPT quota windows reported by the account. An epoch reset means the reset time is unknown. Text-format compatibility remains experimental.
 - Grok: an installed, signed-in Grok CLI with `usage --json` reports the plan's usage percentage and reset time. The CLI may start its background service; older CLI versions without this command are not supported.
 
-The desktop and tablet share observations and refresh handling. Failed refreshes preserve the previous quota with an explicit stale marker; missing values are never replaced with a fabricated zero or full allowance. The tablet can select any currently advertised Provider cards, always keeps one empty add slot, and has a fullscreen control. Legacy experiment commands below remain for historical regression coverage, not the default UI.
+The desktop and tablet share observations and refresh handling. Failed refreshes preserve the previous quota with an explicit stale marker; missing values are never replaced with a fabricated zero or full allowance. Tablet settings let you choose and reorder monitors, display up to four cards per page, and select a theme independently of the desktop. Legacy experiment commands below remain for historical regression coverage, not the default UI.
 
 ### Floating quota window
 

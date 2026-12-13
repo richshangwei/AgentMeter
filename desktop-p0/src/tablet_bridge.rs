@@ -1,6 +1,8 @@
 use agentmeter_p0::live_dashboard::LiveDashboard;
 use agentmeter_p0::tablet::{LiveRefresh, ServerConfig, TabletServer};
-use agentmeter_p0::usb::{OwnedReverse, ReverseMappingState, launch_device_browser, setup_reverse};
+use agentmeter_p0::usb::{
+    OwnedReverse, ReverseMappingState, launch_device_browser, list_devices, setup_reverse,
+};
 use serde_json::{Value, json};
 use std::{
     path::{Path, PathBuf},
@@ -359,13 +361,29 @@ pub fn tablet_clear_pairing(state: tauri::State<'_, TabletBridge>) -> Result<Val
 }
 
 #[tauri::command]
+pub async fn tablet_usb_devices(adb_path: String) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let adb = crate::discovery::resolve_adb(&adb_path)?;
+        let devices = list_devices(&adb, Duration::from_secs(5))
+            .map_err(|failure| format!("{}: {}", failure.code, failure.message))?;
+        Ok(json!({"adbPath": adb, "devices": devices}))
+    })
+    .await
+    .map_err(|_| "無法執行 USB 裝置偵測")?
+}
+
+#[tauri::command]
 pub fn tablet_usb_connect(
     adb_path: String,
     serial: String,
     device_port: u16,
     state: tauri::State<'_, TabletBridge>,
 ) -> Result<Value, String> {
-    state.connect_usb(PathBuf::from(adb_path), serial, device_port)
+    state.connect_usb(
+        crate::discovery::resolve_adb(&adb_path)?,
+        serial,
+        device_port,
+    )
 }
 
 #[tauri::command]

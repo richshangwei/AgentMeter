@@ -1,7 +1,7 @@
 // Loaded synchronously in <head> so the saved theme applies before first paint.
 (() => {
   const key = 'agentmeter.theme.v1';
-  const themes = ['dark', 'light', 'aurora', 'pets', 'hamster'];
+  const themes = ['dark', 'light', 'aurora', 'pets', 'hamster', 'chase'];
   const ecoKey = 'agentmeter.eco-motion.v1';
   const root = document.documentElement;
   const normalize = value => (themes.includes(value) ? value : 'dark');

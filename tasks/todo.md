@@ -1083,3 +1083,13 @@ Compact UI and diagnostic cleanup completed. Full local verifier and Edge layout
 - [x] 提交並推送。
 - 結果：NSIS 內嵌主程式產品及檔案版本 0.3.2。四服務收集器原封包入，配額解析、用量預估、HUD 測試 39 項通過。
 - 本機安裝檔：`AgentMeter P0_0.3.2_x64-setup.exe`，103,748,483 bytes，SHA-256 `D7D29EE86461776FD09C128D26447C210EB7AFA9C27FA9628262800CEA6386DE`，未簽章。
+
+## 2026-12-13 USB 連線、平板同步與貓抓老鼠
+- [x] 核對交接與既有變更。驗收以可選實體 USB、三端追逐與休息、平板六主題與預估為準。
+- [x] 實作 USB 引導、共用場景與平板顯示。
+- [x] 驗證 Rust、Node、瀏覽器與建置並記錄限制。
+- Working Notes：Windows、Rust、Node，實機另需 ADB。中風險，沿用配對、裝置篩選和 no-store，異常可還原本次程式與靜態資源後重建。
+
+- Results（12/14）：README、桌面連線精靈、USB 列舉、共用六種主題與預估、平板靜態路由、貓鼠場景與 HUD 已完成。設定依瀏覽器儲存。
+- scripts/verify-local.ps1 全通過（Rust 212、Node 120）。Chrome 模擬資料驗證六主題、倉鼠品種、動畫、省電偏好與橫直向排版，Edge 驗證桌面及 HUD。ADB 唯讀列舉確認 SM_N9750 可選，兩台非 USB 或模擬器不可選，未實機配對。
+- 本機建置覆寫版本 0.3.4-preview.1，scripts/inspect-nsis.ps1 通過。未簽章、未安裝、未發布。安裝檔 SHA-256 C7B6600F50F1137E5FEC583AA23FD58961D0F042EB5A7B47268EDE304A25B75D。
