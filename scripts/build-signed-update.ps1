@@ -39,7 +39,7 @@ try {
     & cargo tauri build --ci --config tauri.updater.conf.json --config $publicConfigPath --target x86_64-pc-windows-msvc --bundles nsis -- --offline --locked
     if ($LASTEXITCODE -ne 0) { throw 'Signed Tauri build failed; no manifest was created.' }
     $builtInstaller = Join-Path $desktopPath "target/x86_64-pc-windows-msvc/release/bundle/nsis/$($config.productName)_${Version}_x64-setup.exe"
-    & (Join-Path $PSScriptRoot 'inspect-nsis.ps1') -InstallerPath $builtInstaller -ExpectedVersion $Version
+    & (Join-Path $PSScriptRoot 'inspect-nsis.ps1') -InstallerPath $builtInstaller -ExpectedVersion $Version -RequireUpdater
     # GitHub rewrites spaces in release asset names. Publish an explicit safe name
     # so the manifest, backend allowlist and public asset URL remain identical.
     $installer = Join-Path $draftDirectory "AgentMeter-P0_${Version}_x64-setup.exe"

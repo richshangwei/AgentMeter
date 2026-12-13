@@ -11,6 +11,10 @@
 
 ## 本機準備
 
+一般的 `cargo tauri build` 不會自動載入正式更新設定。交付給使用者前，請用下方簽署流程建置。發行流程會以 `inspect-nsis.ps1 -RequireUpdater` 檢查安裝檔內的主程式是否包含指定的更新網址與公鑰，再建立更新清單。
+
+若看到「此版本尚未設定正式更新來源與簽署公開金鑰」，請從 [最新正式版](https://github.com/richshangwei/AgentMeter/releases/latest) 下載安裝檔，原地升級一次，無須先解除安裝。重新開啟後，到「設定」按「檢查更新」。如果仍無法檢查，請確認正式版的 `latest.json` 可公開下載，草稿不會提供公開更新。
+
 ### 本機 Windows 金鑰保管（2026-09-11）
 
 目前本機簽署入口為 `scripts/local-signing-build.ps1 -Version <版本>`，限持有既有金鑰的 Windows 使用者環境。金鑰放在 Git 外的使用者設定檔 `.agentmeter-signing` 目錄：`updater.key.dpapi` 是 Windows CurrentUser DPAPI 加密私鑰，`updater.key.pub` 是公鑰。私鑰僅在記憶體產生，沒有明文私鑰檔；建置時暫時透過子行程環境傳遞，完成後清除變數。程式拒絕覆寫已有私鑰。

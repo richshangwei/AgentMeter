@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$InstallerPath,
-    [string]$ExpectedVersion = '0.1.0'
+    [string]$ExpectedVersion = '0.1.0',
+    [switch]$RequireUpdater
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,6 +38,14 @@ try {
         throw "Embedded product version '$($embedded.VersionInfo.ProductVersion)' does not match '$ExpectedVersion'"
     }
     $embeddedAscii = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($embeddedPath))
+    if ($RequireUpdater) {
+        foreach ($name in @('AGENTMETER_UPDATE_ENDPOINT', 'AGENTMETER_UPDATE_PUBLIC_KEY')) {
+            $expected = [Environment]::GetEnvironmentVariable($name)
+            if ([string]::IsNullOrWhiteSpace($expected) -or !$embeddedAscii.Contains($expected)) {
+                throw "Embedded executable is missing the expected updater setting: $name"
+            }
+        }
+    }
     $startupDiagnosticMarkers = @(
         'desktop_startup_failed',
         'startup_registration_failed',

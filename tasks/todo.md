@@ -1093,3 +1093,10 @@ Compact UI and diagnostic cleanup completed. Full local verifier and Edge layout
 - Results（12/14）：README、桌面連線精靈、USB 列舉、共用六種主題與預估、平板靜態路由、貓鼠場景與 HUD 已完成。設定依瀏覽器儲存。
 - scripts/verify-local.ps1 全通過（Rust 212、Node 120）。Chrome 模擬資料驗證六主題、倉鼠品種、動畫、省電偏好與橫直向排版，Edge 驗證桌面及 HUD。ADB 唯讀列舉確認 SM_N9750 可選，兩台非 USB 或模擬器不可選，未實機配對。
 - 本機建置覆寫版本 0.3.4-preview.1，scripts/inspect-nsis.ps1 通過。未簽章、未安裝、未發布。安裝檔 SHA-256 C7B6600F50F1137E5FEC583AA23FD58961D0F042EB5A7B47268EDE304A25B75D。
+
+## 2026-12-14 修復本機自動更新
+- [x] 比對安裝版、預覽版、簽署版與正式 manifest。
+- [x] 建置可驗證更新的安裝包，檢查簽章與版本。
+- [ ] 驗證更新功能並記錄實際安裝及發佈範圍（進行中）。
+- 風險與回復：更新信任鏈屬高風險。沿用現有 DPAPI 金鑰與固定來源，保留既有安裝檔。使用者已授權驗證後發布 v0.3.4 為 Latest 並原地升級。若新檔無法驗證則停止安裝，發行異常可撤回為草稿、保持既有資料並另發修正版。
+- 結果：verify-local.ps1 通過 Rust 212 與 Node 120 項。舊預覽版未通過 -RequireUpdater，新版 0.3.4 通過，Tauri 簽章、簽章註解及竄改拒絕皆通過。NSIS SHA-256 ffa54407aa92cfc822a6ba06bf836b11d068c927b1f39ff300fba449b33a367b。
